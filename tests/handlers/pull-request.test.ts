@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { handlePullRequest } from '../../src/handlers/pull-request';
-import { validCommits, invalidCommits, mixedCommits } from '../fixtures/payloads';
 
 // Mock the commit-linter service
 vi.mock('../../src/services/commit-linter', () => ({
@@ -15,6 +14,7 @@ function makePRPayload(overrides: Record<string, unknown> = {}) {
     action: 'opened',
     pull_request: {
       number: 1,
+      title: 'feat: add new feature',
       head: { sha: 'abc1234567890' },
     },
     repository: {
@@ -33,9 +33,6 @@ function buildContext(payload: any) {
   const octokit = {
     paginate: vi.fn(),
     rest: {
-      pulls: {
-        listCommits: vi.fn(),
-      },
       checks: {
         create: vi.fn().mockImplementation(async (params: any) => {
           checkRunsCreated.push(params);
@@ -77,89 +74,69 @@ beforeEach(() => {
 });
 
 describe('handlePullRequest', () => {
-  it('should pass check when all commits are valid', async () => {
+  it('should pass check when PR title is conventional', async () => {
     const payload = makePRPayload();
     const { context, mocks } = buildContext(payload);
 
-    // Mock paginate: first call returns commits, second returns comments
-    mocks.octokit.paginate
-      .mockResolvedValueOnce(
-        validCommits.map((c) => ({ sha: c.sha, message: c.commit.message }))
-      )
-      .mockResolvedValueOnce([]);
+    mocks.octokit.paginate.mockResolvedValueOnce([]);
 
     mockLintCommits.mockResolvedValueOnce({
       allValid: true,
-      results: validCommits.map((c) => ({
-        sha: c.sha,
-        message: c.commit.message,
-        valid: true,
-        errors: [],
-        warnings: [],
-      })),
+      results: [
+        { sha: 'pr-title', message: 'feat: add new feature', valid: true, errors: [], warnings: [] },
+      ],
     });
 
     await handlePullRequest(context);
 
+    expect(mockLintCommits).toHaveBeenCalledWith([
+      { sha: 'pr-title', message: 'feat: add new feature' },
+    ]);
     expect(mocks.checkRunsCreated[0].conclusion).toBe('success');
-    expect(mocks.checkRunsCreated[0].name).toBe('Conventional Commits');
-    expect(mocks.commentsCreated[0].body).toContain('All commits follow');
+    expect(mocks.commentsCreated[0].body).toContain('PR title follows conventional commit format');
+    expect(mocks.commentsCreated[0].body).toContain('Squash and merge');
   });
 
-  it('should fail check and comment with violations for invalid commits', async () => {
-    const payload = makePRPayload();
+  it('should fail check when PR title is not conventional', async () => {
+    const payload = makePRPayload({
+      pull_request: { number: 1, title: 'bad title', head: { sha: 'abc1234567890' } },
+    });
     const { context, mocks } = buildContext(payload);
 
-    mocks.octokit.paginate
-      .mockResolvedValueOnce(
-        invalidCommits.map((c) => ({ sha: c.sha, message: c.commit.message }))
-      )
-      .mockResolvedValueOnce([]);
+    mocks.octokit.paginate.mockResolvedValueOnce([]);
 
     mockLintCommits.mockResolvedValueOnce({
       allValid: false,
-      results: invalidCommits.map((c) => ({
-        sha: c.sha,
-        message: c.commit.message,
-        valid: false,
-        errors: ['type-enum: type must be one of [feat, fix, ...]'],
-        warnings: [],
-      })),
+      results: [
+        { sha: 'pr-title', message: 'bad title', valid: false, errors: ['type-enum: type must be one of [feat, fix, ...]'], warnings: [] },
+      ],
     });
 
     await handlePullRequest(context);
 
     expect(mocks.checkRunsCreated[0].conclusion).toBe('failure');
-    expect(mocks.commentsCreated[0].body).toContain('Conventional Commit Violations');
-    expect(mocks.commentsCreated[0].body).toContain('ccc3333');
-    expect(mocks.commentsCreated[0].body).toContain('ddd4444');
+    expect(mocks.commentsCreated[0].body).toContain('PR Title Does Not Follow');
+    expect(mocks.commentsCreated[0].body).toContain('bad title');
+    expect(mocks.commentsCreated[0].body).toContain('Squash and merge');
   });
 
-  it('should update existing comment on synchronize events', async () => {
-    const payload = makePRPayload({ action: 'synchronize' });
+  it('should update existing comment instead of creating a new one', async () => {
+    const payload = makePRPayload({ action: 'edited' });
     const { context, mocks } = buildContext(payload);
 
-    mocks.octokit.paginate
-      .mockResolvedValueOnce(
-        validCommits.map((c) => ({ sha: c.sha, message: c.commit.message }))
-      )
-      .mockResolvedValueOnce([
-        {
-          id: 42,
-          body: '<!-- commitlint-bot -->\n## old content',
-          performed_via_github_app: { id: 12345 },
-        },
-      ]);
+    mocks.octokit.paginate.mockResolvedValueOnce([
+      {
+        id: 42,
+        body: '<!-- commitlint-bot -->\n## old content',
+        performed_via_github_app: { id: 12345 },
+      },
+    ]);
 
     mockLintCommits.mockResolvedValueOnce({
       allValid: true,
-      results: validCommits.map((c) => ({
-        sha: c.sha,
-        message: c.commit.message,
-        valid: true,
-        errors: [],
-        warnings: [],
-      })),
+      results: [
+        { sha: 'pr-title', message: 'feat: add new feature', valid: true, errors: [], warnings: [] },
+      ],
     });
 
     await handlePullRequest(context);
@@ -167,44 +144,6 @@ describe('handlePullRequest', () => {
     expect(mocks.commentsCreated).toHaveLength(0);
     expect(mocks.commentsUpdated).toHaveLength(1);
     expect(mocks.commentsUpdated[0].comment_id).toBe(42);
-    expect(mocks.commentsUpdated[0].body).toContain('All commits follow');
-  });
-
-  it('should handle mixed valid and invalid commits', async () => {
-    const payload = makePRPayload();
-    const { context, mocks } = buildContext(payload);
-
-    mocks.octokit.paginate
-      .mockResolvedValueOnce(
-        mixedCommits.map((c) => ({ sha: c.sha, message: c.commit.message }))
-      )
-      .mockResolvedValueOnce([]);
-
-    mockLintCommits.mockResolvedValueOnce({
-      allValid: false,
-      results: [
-        ...validCommits.map((c) => ({
-          sha: c.sha,
-          message: c.commit.message,
-          valid: true,
-          errors: [],
-          warnings: [],
-        })),
-        ...invalidCommits.map((c) => ({
-          sha: c.sha,
-          message: c.commit.message,
-          valid: false,
-          errors: ['type-enum: type must be one of [feat, fix, ...]'],
-          warnings: [],
-        })),
-      ],
-    });
-
-    await handlePullRequest(context);
-
-    expect(mocks.checkRunsCreated[0].conclusion).toBe('failure');
-    expect(mocks.commentsCreated[0].body).toContain('ccc3333');
-    // Valid commit SHAs should not appear in violation section
-    expect(mocks.commentsCreated[0].body).not.toContain('`aaa1111');
+    expect(mocks.commentsUpdated[0].body).toContain('PR title follows conventional commit format');
   });
 });

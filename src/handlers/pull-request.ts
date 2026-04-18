@@ -5,26 +5,17 @@ import { formatComment, formatCheckOutput, BOT_MARKER } from '../utils/format';
 const CHECK_NAME = 'Conventional Commits';
 
 export async function handlePullRequest(
-  context: Context<'pull_request.opened' | 'pull_request.synchronize'>
+  context: Context<'pull_request.opened' | 'pull_request.synchronize' | 'pull_request.edited'>
 ): Promise<void> {
   const { pull_request: pr } = context.payload;
   const repo = context.repo();
 
-  // 1. Fetch all commits on the PR (paginated)
-  const commits = await context.octokit.paginate(
-    context.octokit.rest.pulls.listCommits,
-    { ...repo, pull_number: pr.number, per_page: 100 },
-    (response: { data: Array<{ sha: string; commit: { message: string } }> }) =>
-      response.data.map((c) => ({
-        sha: c.sha,
-        message: c.commit.message,
-      }))
-  );
+  // 1. Lint only the PR title (squash merge will use it as the commit message)
+  const summary = await lintCommits([
+    { sha: 'pr-title', message: pr.title },
+  ]);
 
-  // 2. Lint all commits
-  const summary = await lintCommits(commits);
-
-  // 3. Create check run
+  // 2. Create check run
   const checkOutput = formatCheckOutput(summary);
   await context.octokit.rest.checks.create({
     ...repo,
@@ -38,7 +29,7 @@ export async function handlePullRequest(
     },
   });
 
-  // 4. Find existing bot comment to update instead of creating duplicates
+  // 3. Find existing bot comment to update instead of creating duplicates
   const comments = await context.octokit.paginate(
     context.octokit.rest.issues.listComments,
     { ...repo, issue_number: pr.number, per_page: 100 },

@@ -7,28 +7,32 @@ export function formatComment(summary: LintSummary): string {
 
   if (summary.allValid) {
     lines.push(
-      '## :white_check_mark: All commits follow conventional commit format'
+      '## :white_check_mark: PR title follows conventional commit format'
     );
+    lines.push('');
+    lines.push(':bulb: **Remember:** Use **Squash and merge** when merging this PR so the PR title becomes the commit message.');
     return lines.join('\n');
   }
 
-  lines.push('## :x: Conventional Commit Violations');
+  lines.push('## :x: PR Title Does Not Follow Conventional Commits');
   lines.push('');
   lines.push(
-    'The following commits do not follow the [Conventional Commits](https://www.conventionalcommits.org/) specification:'
+    'Please update the PR title to follow the [Conventional Commits](https://www.conventionalcommits.org/) specification.'
   );
   lines.push('');
 
   for (const r of summary.results) {
     if (r.valid) continue;
-    lines.push(`### \`${r.sha.substring(0, 7)}\` ${r.message}`);
+    lines.push(`**Current title:** ${r.message}`);
     if (r.errors.length > 0) {
+      lines.push('');
       lines.push('**Errors:**');
       for (const e of r.errors) {
         lines.push(`- ${e}`);
       }
     }
     if (r.warnings.length > 0) {
+      lines.push('');
       lines.push('**Warnings:**');
       for (const w of r.warnings) {
         lines.push(`- ${w}`);
@@ -41,6 +45,8 @@ export function formatComment(summary: LintSummary): string {
   lines.push(
     '*Expected format:* `type(scope): description` (e.g. `feat(auth): add login endpoint`)'
   );
+  lines.push('');
+  lines.push(':bulb: **Tip:** Update the PR title above, and this check will re-run automatically. Use **Squash and merge** to keep a clean commit history.');
 
   return lines.join('\n');
 }
@@ -51,14 +57,13 @@ export function formatCheckOutput(summary: LintSummary): {
 } {
   if (summary.allValid) {
     return {
-      title: 'All commits are conventional',
-      summary: `${summary.results.length} commit(s) checked. All passed.`,
+      title: 'PR title is conventional',
+      summary: 'PR title follows conventional commit format. Use squash merge to keep a clean history.',
     };
   }
-  const failCount = summary.results.filter((r) => !r.valid).length;
   return {
-    title: `${failCount} commit(s) violate conventional format`,
-    summary: `${failCount} of ${summary.results.length} commit(s) failed validation. See the PR comment for details.`,
+    title: 'PR title is not conventional',
+    summary: 'Update the PR title to follow conventional commit format (e.g. feat(scope): description).',
   };
 }
 

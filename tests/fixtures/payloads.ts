@@ -6,6 +6,7 @@ export function makePRPayload(
     number: 1,
     pull_request: {
       number: 1,
+      title: 'feat: add new feature',
       head: { sha: 'abc1234567890' },
       ...(overrides.pull_request as Record<string, unknown> | undefined),
     },
