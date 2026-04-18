@@ -36,7 +36,7 @@
               <div class="ft-children">
                 <div class="ft-file">
                   <span class="ft-name">pull-request.ts</span>
-                  <span class="ft-desc">Runs the full check when a PR is opened or updated</span>
+                  <span class="ft-desc">Runs the full check when a PR is opened, updated, or its title is edited</span>
                 </div>
               </div>
             </div>
@@ -46,7 +46,7 @@
               <div class="ft-children">
                 <div class="ft-file">
                   <span class="ft-name">commit-linter.ts</span>
-                  <span class="ft-desc">Checks each commit message against the rules</span>
+                  <span class="ft-desc">Checks the PR title against the rules</span>
                 </div>
               </div>
             </div>
@@ -103,7 +103,7 @@
           <div class="icon-circle" style="background: var(--color-actor-1); color: white;">&#128230;</div>
           <div>
             <strong style="color: var(--color-actor-1);">index.ts &mdash; The Receptionist</strong>
-            <p>Sits at the front desk and listens for incoming GitHub events. When a pull request arrives, it routes the event to the right <span class="term" data-definition="A function that runs in response to a specific event, like a pull request being opened. Think of it as an 'if this happens, do that' instruction.">handler</span>. Just 9 lines.</p>
+            <p>Sits at the front desk and listens for incoming GitHub events. When a pull request arrives or its title is edited, it routes the event to the right <span class="term" data-definition="A function that runs in response to a specific event, like a pull request being opened. Think of it as an 'if this happens, do that' instruction.">handler</span>. Just 9 lines.</p>
           </div>
         </div>
 
@@ -112,7 +112,7 @@
           <div class="icon-circle" style="background: var(--color-actor-2); color: white;">&#127916;</div>
           <div>
             <strong style="color: var(--color-actor-2);">pull-request.ts &mdash; The Director</strong>
-            <p>Orchestrates the whole workflow: fetch the commits, send them to the Inspector for linting, then hand the results to the Writer for formatting. 70 lines.</p>
+            <p>Orchestrates the whole workflow: extract the PR title, send it to the Inspector for linting, then hand the results to the Writer for formatting. Also guides developers to use squash merge. 60 lines.</p>
           </div>
         </div>
 
@@ -121,7 +121,7 @@
           <div class="icon-circle" style="background: var(--color-actor-3); color: white;">&#128270;</div>
           <div>
             <strong style="color: var(--color-actor-3);">commit-linter.ts &mdash; The Inspector</strong>
-            <p>A <span class="term" data-definition="A self-contained piece of code that performs one specific task and can be called by other parts of the program. Like a specialist you hire for one job.">service</span> that loads the commit-message rules and examines each commit against them. Returns pass/fail results. 53 lines.</p>
+            <p>A <span class="term" data-definition="A self-contained piece of code that performs one specific task and can be called by other parts of the program. Like a specialist you hire for one job.">service</span> that loads the commit-message rules and examines the PR title against them. Returns pass/fail results. 53 lines.</p>
           </div>
         </div>
 
@@ -130,7 +130,7 @@
           <div class="icon-circle" style="background: var(--color-actor-4); color: white;">&#9997;&#65039;</div>
           <div>
             <strong style="color: var(--color-actor-4);">format.ts &mdash; The Writer</strong>
-            <p>A <span class="term" data-definition="A helper file that provides general-purpose functions used in multiple places. Like a toolbox anyone on the crew can borrow from.">utility</span> that takes raw lint results and crafts the nicely formatted GitHub comment and check output that developers actually read. 65 lines.</p>
+            <p>A <span class="term" data-definition="A helper file that provides general-purpose functions used in multiple places. Like a toolbox anyone on the crew can borrow from.">utility</span> that takes raw lint results and crafts the nicely formatted GitHub comment and check output. Includes squash merge reminders that developers actually read. 70 lines.</p>
           </div>
         </div>
       </div>

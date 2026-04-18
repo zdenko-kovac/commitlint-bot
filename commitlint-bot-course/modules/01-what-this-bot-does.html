@@ -20,13 +20,13 @@
 
       <p class="animate-in">
         Imagine you open a <span class="term" data-definition="A pull request (PR) is a proposal to merge code changes from one branch into another. It lets teammates review your work before it becomes part of the main project.">pull request</span> on GitHub.
-        Within seconds, a comment appears telling you your <span class="term" data-definition="A commit is a saved snapshot of your code changes. Each commit has a message describing what changed and why.">commit</span> messages don't follow the rules.
-        That's <strong>commitlint-bot</strong>.
+        Within seconds, a comment appears telling you your <span class="term" data-definition="A PR title is the one-line summary at the top of a pull request. When using squash merge, GitHub uses this title as the final commit message.">PR title</span> doesn't follow the rules.
+        That's <strong>lint-pr-title</strong>.
       </p>
 
       <p class="animate-in">
-        It's a <span class="term" data-definition="A GitHub App is an automated program that integrates with GitHub. It can listen for events (like new PRs), read repository data, and take actions (like posting comments) — all without a human clicking anything.">GitHub App</span> that automatically inspects every commit message on your PR and tells you whether they pass or fail a set of formatting rules.
-        No human has to remember to check. The bot does it instantly, every time.
+        It's a <span class="term" data-definition="A GitHub App is an automated program that integrates with GitHub. It can listen for events (like new PRs), read repository data, and take actions (like posting comments) — all without a human clicking anything.">GitHub App</span> that automatically checks your PR title against conventional commit formatting rules and tells you whether it passes or fails.
+        No human has to remember to check. The bot does it instantly, every time. It also reminds you to use <strong>squash merge</strong> so the PR title becomes the final commit message.
       </p>
 
       <!-- Flow Diagram -->
@@ -38,7 +38,7 @@
         <span class="flow-arrow">&rarr;</span>
         <div class="flow-step">
           <div class="flow-step-num">2</div>
-          <p>PR is opened or updated</p>
+          <p>PR is opened, updated, or title is edited</p>
         </div>
         <span class="flow-arrow">&rarr;</span>
         <div class="flow-step">
@@ -57,7 +57,7 @@
         <div class="callout-content">
           <span class="callout-title">How does it know?</span>
           <p>
-            GitHub sends a <span class="term" data-definition="A webhook is an automatic notification. When something happens on GitHub (like a PR being opened), GitHub sends a small data package to a URL you configure — like a text alert for your server.">webhook</span> — a real-time notification — to the bot every time a PR is opened or updated.
+            GitHub sends a <span class="term" data-definition="A webhook is an automatic notification. When something happens on GitHub (like a PR being opened), GitHub sends a small data package to a URL you configure — like a text alert for your server.">webhook</span> — a real-time notification — to the bot every time a PR is opened, updated, or its title is edited.
             The bot doesn't poll or wait. It reacts the moment something happens.
           </p>
         </div>
@@ -153,7 +153,7 @@
 <span class="code-line">&nbsp;</span>
 <span class="code-line"><span class="code-keyword">export default function</span> <span class="code-function">app</span>(<span class="code-property">probot</span>: <span class="code-function">Probot</span>): <span class="code-keyword">void</span> {</span>
 <span class="code-line">  <span class="code-property">probot</span>.<span class="code-function">on</span>(</span>
-<span class="code-line">    [<span class="code-string">'pull_request.opened'</span>, <span class="code-string">'pull_request.synchronize'</span>],</span>
+<span class="code-line">    [<span class="code-string">'pull_request.opened'</span>, <span class="code-string">'pull_request.synchronize'</span>, <span class="code-string">'pull_request.edited'</span>],</span>
 <span class="code-line">    <span class="code-function">handlePullRequest</span></span>
 <span class="code-line">  );</span>
 <span class="code-line">}</span></code>
@@ -166,7 +166,7 @@
             <div class="tl">&nbsp;</div>
             <div class="tl">Create the app and give it access to Probot's toolkit.</div>
             <div class="tl">Register a listener: "Hey Probot, watch for these <span class="term" data-definition="An event is a signal that something happened. GitHub fires events like 'pull_request.opened' (a new PR) or 'pull_request.synchronize' (new commits pushed to an existing PR). Your code listens for these and reacts.">events</span>..."</div>
-            <div class="tl">...specifically, when a PR is <strong>opened</strong> or when new commits are <strong>pushed</strong> to an existing PR...</div>
+            <div class="tl">...specifically, when a PR is <strong>opened</strong>, when new commits are <strong>pushed</strong>, or when the PR title is <strong>edited</strong>...</div>
             <div class="tl">...run the <code>handlePullRequest</code> function.</div>
             <div class="tl">That's it. Close up shop.</div>
           </div>
@@ -203,9 +203,9 @@
         <!-- Question 1 -->
         <div class="quiz-question-block"
              data-correct="a"
-             data-explanation-right="The bot enforces conventional commit rules. A vague message like 'updated stuff' has no type prefix (feat:, fix:, etc.), so the check fails and a comment lists the violation."
-             data-explanation-wrong="The bot checks every commit message against conventional commit rules. 'updated stuff' has no type prefix, so the bot would fail the check and post a comment explaining the violation.">
-          <p class="quiz-question">1. A teammate's PR has the commit message "updated stuff". What will commitlint-bot do?</p>
+             data-explanation-right="The bot checks the PR title against conventional commit rules. A vague title like 'updated stuff' has no type prefix (feat:, fix:, etc.), so the check fails and a comment explains the violation."
+             data-explanation-wrong="The bot checks the PR title against conventional commit rules. 'updated stuff' has no type prefix, so the bot would fail the check and post a comment explaining the violation.">
+          <p class="quiz-question">1. A teammate's PR has the title "updated stuff". What will lint-pr-title do?</p>
           <div class="quiz-options">
             <button class="quiz-option" data-value="a" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
@@ -230,8 +230,8 @@
         <!-- Question 2 -->
         <div class="quiz-question-block"
              data-correct="b"
-             data-explanation-right="The entry point in src/index.ts listens for exactly two events: 'pull_request.opened' (a new PR) and 'pull_request.synchronize' (new commits pushed to an existing PR)."
-             data-explanation-wrong="Look back at the code in Screen 3. The probot.on() call specifies two events: 'pull_request.opened' and 'pull_request.synchronize'. Those are the only triggers.">
+             data-explanation-right="The entry point in src/index.ts listens for three events: 'pull_request.opened' (a new PR), 'pull_request.synchronize' (new commits pushed), and 'pull_request.edited' (title changed)."
+             data-explanation-wrong="Look back at the code in Screen 3. The probot.on() call specifies three events: 'pull_request.opened', 'pull_request.synchronize', and 'pull_request.edited'. Those are the triggers.">
           <p class="quiz-question">2. Which events trigger the bot to run?</p>
           <div class="quiz-options">
             <button class="quiz-option" data-value="a" onclick="selectOption(this)">
@@ -240,7 +240,7 @@
             </button>
             <button class="quiz-option" data-value="b" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
-              PR opened and PR synchronized (updated with new commits)
+              PR opened, PR synchronized (new commits), and PR edited (title changed)
             </button>
             <button class="quiz-option" data-value="c" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
@@ -256,26 +256,26 @@
 
         <!-- Question 3 -->
         <div class="quiz-question-block"
-             data-correct="c"
-             data-explanation-right="The bot lints every commit on the PR. If even one commit message violates the rules, the overall check fails. All commits must pass for the green checkmark."
-             data-explanation-wrong="The bot doesn't just check the latest commit — it fetches and lints all commits on the PR. One bad apple spoils the batch: if any single commit fails, the whole check fails.">
-          <p class="quiz-question">3. If a PR has 5 commits and only 1 has a bad message, what happens?</p>
+             data-correct="b"
+             data-explanation-right="The bot only checks the PR title, not individual commits. Since squash merge uses the PR title as the final commit message, individual commit messages don't matter. Just fix the PR title."
+             data-explanation-wrong="The bot checks only the PR title — not individual commits. It's designed for a squash-merge workflow where the PR title becomes the final commit message. Bad commit messages don't affect the check.">
+          <p class="quiz-question">3. If a PR has 5 commits with bad messages but the PR title is <code>feat: add login</code>, what happens?</p>
           <div class="quiz-options">
             <button class="quiz-option" data-value="a" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
-              The check passes — majority rules (4 out of 5 is good enough)
+              The check fails — all commits must pass the rules
             </button>
             <button class="quiz-option" data-value="b" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
-              The bot only checks the most recent commit, so it depends which one is bad
+              The check passes — only the PR title is linted (squash merge uses it as the commit message)
             </button>
             <button class="quiz-option" data-value="c" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
-              The check fails — all commits must pass the rules
+              The bot rewrites all 5 commit messages to match the PR title
             </button>
             <button class="quiz-option" data-value="d" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
-              The bot rewrites the bad commit and passes the check
+              The bot only checks the most recent commit, not the PR title
             </button>
           </div>
           <div class="quiz-feedback"></div>

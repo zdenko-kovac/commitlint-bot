@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>How commitlint-bot Works</title>
+  <title>How lint-pr-title Works</title>
 
   <!-- Google Fonts: Bricolage Grotesque · DM Sans · JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
   <nav class="nav" id="nav">
     <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
     <div class="nav-inner">
-      <span class="nav-title">How commitlint-bot Works</span>
+      <span class="nav-title">How lint-pr-title Works</span>
       <div class="nav-dots" id="nav-dots" role="tablist">
         <button class="nav-dot" data-target="module-1" data-tooltip="What This Bot Does" role="tab" aria-label="Module 1: What This Bot Does"></button>
         <button class="nav-dot" data-target="module-2" data-tooltip="Meet the Cast" role="tab" aria-label="Module 2: Meet the Cast"></button>
@@ -64,13 +64,13 @@
 
       <p class="animate-in">
         Imagine you open a <span class="term" data-definition="A pull request (PR) is a proposal to merge code changes from one branch into another. It lets teammates review your work before it becomes part of the main project.">pull request</span> on GitHub.
-        Within seconds, a comment appears telling you your <span class="term" data-definition="A commit is a saved snapshot of your code changes. Each commit has a message describing what changed and why.">commit</span> messages don't follow the rules.
-        That's <strong>commitlint-bot</strong>.
+        Within seconds, a comment appears telling you your <span class="term" data-definition="A PR title is the one-line summary at the top of a pull request. When using squash merge, GitHub uses this title as the final commit message.">PR title</span> doesn't follow the rules.
+        That's <strong>lint-pr-title</strong>.
       </p>
 
       <p class="animate-in">
-        It's a <span class="term" data-definition="A GitHub App is an automated program that integrates with GitHub. It can listen for events (like new PRs), read repository data, and take actions (like posting comments) — all without a human clicking anything.">GitHub App</span> that automatically inspects every commit message on your PR and tells you whether they pass or fail a set of formatting rules.
-        No human has to remember to check. The bot does it instantly, every time.
+        It's a <span class="term" data-definition="A GitHub App is an automated program that integrates with GitHub. It can listen for events (like new PRs), read repository data, and take actions (like posting comments) — all without a human clicking anything.">GitHub App</span> that automatically checks your PR title against conventional commit formatting rules and tells you whether it passes or fails.
+        No human has to remember to check. The bot does it instantly, every time. It also reminds you to use <strong>squash merge</strong> so the PR title becomes the final commit message.
       </p>
 
       <!-- Flow Diagram -->
@@ -82,7 +82,7 @@
         <span class="flow-arrow">&rarr;</span>
         <div class="flow-step">
           <div class="flow-step-num">2</div>
-          <p>PR is opened or updated</p>
+          <p>PR is opened, updated, or title is edited</p>
         </div>
         <span class="flow-arrow">&rarr;</span>
         <div class="flow-step">
@@ -101,7 +101,7 @@
         <div class="callout-content">
           <span class="callout-title">How does it know?</span>
           <p>
-            GitHub sends a <span class="term" data-definition="A webhook is an automatic notification. When something happens on GitHub (like a PR being opened), GitHub sends a small data package to a URL you configure — like a text alert for your server.">webhook</span> — a real-time notification — to the bot every time a PR is opened or updated.
+            GitHub sends a <span class="term" data-definition="A webhook is an automatic notification. When something happens on GitHub (like a PR being opened), GitHub sends a small data package to a URL you configure — like a text alert for your server.">webhook</span> — a real-time notification — to the bot every time a PR is opened, updated, or its title is edited.
             The bot doesn't poll or wait. It reacts the moment something happens.
           </p>
         </div>
@@ -197,7 +197,7 @@
 <span class="code-line">&nbsp;</span>
 <span class="code-line"><span class="code-keyword">export default function</span> <span class="code-function">app</span>(<span class="code-property">probot</span>: <span class="code-function">Probot</span>): <span class="code-keyword">void</span> {</span>
 <span class="code-line">  <span class="code-property">probot</span>.<span class="code-function">on</span>(</span>
-<span class="code-line">    [<span class="code-string">'pull_request.opened'</span>, <span class="code-string">'pull_request.synchronize'</span>],</span>
+<span class="code-line">    [<span class="code-string">'pull_request.opened'</span>, <span class="code-string">'pull_request.synchronize'</span>, <span class="code-string">'pull_request.edited'</span>],</span>
 <span class="code-line">    <span class="code-function">handlePullRequest</span></span>
 <span class="code-line">  );</span>
 <span class="code-line">}</span></code>
@@ -210,7 +210,7 @@
             <div class="tl">&nbsp;</div>
             <div class="tl">Create the app and give it access to Probot's toolkit.</div>
             <div class="tl">Register a listener: "Hey Probot, watch for these <span class="term" data-definition="An event is a signal that something happened. GitHub fires events like 'pull_request.opened' (a new PR) or 'pull_request.synchronize' (new commits pushed to an existing PR). Your code listens for these and reacts.">events</span>..."</div>
-            <div class="tl">...specifically, when a PR is <strong>opened</strong> or when new commits are <strong>pushed</strong> to an existing PR...</div>
+            <div class="tl">...specifically, when a PR is <strong>opened</strong>, when new commits are <strong>pushed</strong>, or when the PR title is <strong>edited</strong>...</div>
             <div class="tl">...run the <code>handlePullRequest</code> function.</div>
             <div class="tl">That's it. Close up shop.</div>
           </div>
@@ -247,9 +247,9 @@
         <!-- Question 1 -->
         <div class="quiz-question-block"
              data-correct="a"
-             data-explanation-right="The bot enforces conventional commit rules. A vague message like 'updated stuff' has no type prefix (feat:, fix:, etc.), so the check fails and a comment lists the violation."
-             data-explanation-wrong="The bot checks every commit message against conventional commit rules. 'updated stuff' has no type prefix, so the bot would fail the check and post a comment explaining the violation.">
-          <p class="quiz-question">1. A teammate's PR has the commit message "updated stuff". What will commitlint-bot do?</p>
+             data-explanation-right="The bot checks the PR title against conventional commit rules. A vague title like 'updated stuff' has no type prefix (feat:, fix:, etc.), so the check fails and a comment explains the violation."
+             data-explanation-wrong="The bot checks the PR title against conventional commit rules. 'updated stuff' has no type prefix, so the bot would fail the check and post a comment explaining the violation.">
+          <p class="quiz-question">1. A teammate's PR has the title "updated stuff". What will lint-pr-title do?</p>
           <div class="quiz-options">
             <button class="quiz-option" data-value="a" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
@@ -274,8 +274,8 @@
         <!-- Question 2 -->
         <div class="quiz-question-block"
              data-correct="b"
-             data-explanation-right="The entry point in src/index.ts listens for exactly two events: 'pull_request.opened' (a new PR) and 'pull_request.synchronize' (new commits pushed to an existing PR)."
-             data-explanation-wrong="Look back at the code in Screen 3. The probot.on() call specifies two events: 'pull_request.opened' and 'pull_request.synchronize'. Those are the only triggers.">
+             data-explanation-right="The entry point in src/index.ts listens for three events: 'pull_request.opened' (a new PR), 'pull_request.synchronize' (new commits pushed), and 'pull_request.edited' (title changed)."
+             data-explanation-wrong="Look back at the code in Screen 3. The probot.on() call specifies three events: 'pull_request.opened', 'pull_request.synchronize', and 'pull_request.edited'. Those are the triggers.">
           <p class="quiz-question">2. Which events trigger the bot to run?</p>
           <div class="quiz-options">
             <button class="quiz-option" data-value="a" onclick="selectOption(this)">
@@ -284,7 +284,7 @@
             </button>
             <button class="quiz-option" data-value="b" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
-              PR opened and PR synchronized (updated with new commits)
+              PR opened, PR synchronized (new commits), and PR edited (title changed)
             </button>
             <button class="quiz-option" data-value="c" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
@@ -300,26 +300,26 @@
 
         <!-- Question 3 -->
         <div class="quiz-question-block"
-             data-correct="c"
-             data-explanation-right="The bot lints every commit on the PR. If even one commit message violates the rules, the overall check fails. All commits must pass for the green checkmark."
-             data-explanation-wrong="The bot doesn't just check the latest commit — it fetches and lints all commits on the PR. One bad apple spoils the batch: if any single commit fails, the whole check fails.">
-          <p class="quiz-question">3. If a PR has 5 commits and only 1 has a bad message, what happens?</p>
+             data-correct="b"
+             data-explanation-right="The bot only checks the PR title, not individual commits. Since squash merge uses the PR title as the final commit message, individual commit messages don't matter. Just fix the PR title."
+             data-explanation-wrong="The bot checks only the PR title — not individual commits. It's designed for a squash-merge workflow where the PR title becomes the final commit message. Bad commit messages don't affect the check.">
+          <p class="quiz-question">3. If a PR has 5 commits with bad messages but the PR title is <code>feat: add login</code>, what happens?</p>
           <div class="quiz-options">
             <button class="quiz-option" data-value="a" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
-              The check passes — majority rules (4 out of 5 is good enough)
+              The check fails — all commits must pass the rules
             </button>
             <button class="quiz-option" data-value="b" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
-              The bot only checks the most recent commit, so it depends which one is bad
+              The check passes — only the PR title is linted (squash merge uses it as the commit message)
             </button>
             <button class="quiz-option" data-value="c" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
-              The check fails — all commits must pass the rules
+              The bot rewrites all 5 commit messages to match the PR title
             </button>
             <button class="quiz-option" data-value="d" onclick="selectOption(this)">
               <span class="quiz-option-radio"></span>
-              The bot rewrites the bad commit and passes the check
+              The bot only checks the most recent commit, not the PR title
             </button>
           </div>
           <div class="quiz-feedback"></div>
@@ -373,7 +373,7 @@
               <div class="ft-children">
                 <div class="ft-file">
                   <span class="ft-name">pull-request.ts</span>
-                  <span class="ft-desc">Runs the full check when a PR is opened or updated</span>
+                  <span class="ft-desc">Runs the full check when a PR is opened, updated, or its title is edited</span>
                 </div>
               </div>
             </div>
@@ -383,7 +383,7 @@
               <div class="ft-children">
                 <div class="ft-file">
                   <span class="ft-name">commit-linter.ts</span>
-                  <span class="ft-desc">Checks each commit message against the rules</span>
+                  <span class="ft-desc">Checks the PR title against the rules</span>
                 </div>
               </div>
             </div>
@@ -440,7 +440,7 @@
           <div class="icon-circle" style="background: var(--color-actor-1); color: white;">&#128230;</div>
           <div>
             <strong style="color: var(--color-actor-1);">index.ts &mdash; The Receptionist</strong>
-            <p>Sits at the front desk and listens for incoming GitHub events. When a pull request arrives, it routes the event to the right <span class="term" data-definition="A function that runs in response to a specific event, like a pull request being opened. Think of it as an 'if this happens, do that' instruction.">handler</span>. Just 9 lines.</p>
+            <p>Sits at the front desk and listens for incoming GitHub events. When a pull request arrives or its title is edited, it routes the event to the right <span class="term" data-definition="A function that runs in response to a specific event, like a pull request being opened. Think of it as an 'if this happens, do that' instruction.">handler</span>. Just 9 lines.</p>
           </div>
         </div>
 
@@ -449,7 +449,7 @@
           <div class="icon-circle" style="background: var(--color-actor-2); color: white;">&#127916;</div>
           <div>
             <strong style="color: var(--color-actor-2);">pull-request.ts &mdash; The Director</strong>
-            <p>Orchestrates the whole workflow: fetch the commits, send them to the Inspector for linting, then hand the results to the Writer for formatting. 70 lines.</p>
+            <p>Orchestrates the whole workflow: extract the PR title, send it to the Inspector for linting, then hand the results to the Writer for formatting. Also guides developers to use squash merge. 60 lines.</p>
           </div>
         </div>
 
@@ -458,7 +458,7 @@
           <div class="icon-circle" style="background: var(--color-actor-3); color: white;">&#128270;</div>
           <div>
             <strong style="color: var(--color-actor-3);">commit-linter.ts &mdash; The Inspector</strong>
-            <p>A <span class="term" data-definition="A self-contained piece of code that performs one specific task and can be called by other parts of the program. Like a specialist you hire for one job.">service</span> that loads the commit-message rules and examines each commit against them. Returns pass/fail results. 53 lines.</p>
+            <p>A <span class="term" data-definition="A self-contained piece of code that performs one specific task and can be called by other parts of the program. Like a specialist you hire for one job.">service</span> that loads the commit-message rules and examines the PR title against them. Returns pass/fail results. 53 lines.</p>
           </div>
         </div>
 
@@ -467,7 +467,7 @@
           <div class="icon-circle" style="background: var(--color-actor-4); color: white;">&#9997;&#65039;</div>
           <div>
             <strong style="color: var(--color-actor-4);">format.ts &mdash; The Writer</strong>
-            <p>A <span class="term" data-definition="A helper file that provides general-purpose functions used in multiple places. Like a toolbox anyone on the crew can borrow from.">utility</span> that takes raw lint results and crafts the nicely formatted GitHub comment and check output that developers actually read. 65 lines.</p>
+            <p>A <span class="term" data-definition="A helper file that provides general-purpose functions used in multiple places. Like a toolbox anyone on the crew can borrow from.">utility</span> that takes raw lint results and crafts the nicely formatted GitHub comment and check output. Includes squash merge reminders that developers actually read. 70 lines.</p>
           </div>
         </div>
       </div>
@@ -642,17 +642,17 @@
     <div class="screen" id="m3-screen-1">
       <h3 class="screen-heading animate-in">The Journey Begins</h3>
 
-      <p class="animate-in">Think of this like a package sorting facility. A package (the PR event) arrives at the loading dock (Probot), gets routed to the right inspector (handler), each item (commit) gets quality-checked (linter), a report gets written (formatter), and the results get shipped back (GitHub <span class="term" data-definition="An Application Programming Interface — a set of rules that lets two programs talk to each other over the internet.">API</span>).</p>
+      <p class="animate-in">Think of this like a package sorting facility. A package (the PR event) arrives at the loading dock (Probot), gets routed to the right inspector (handler), the PR title gets quality-checked (linter), a report gets written (formatter), and the results get shipped back (GitHub <span class="term" data-definition="An Application Programming Interface — a set of rules that lets two programs talk to each other over the internet.">API</span>).</p>
 
-      <p class="animate-in">Click through the animation below to watch a <span class="term" data-definition="A webhook is an automatic message sent from one app to another when something happens. GitHub sends a webhook to your server every time a pull request is opened or updated.">webhook</span> travel through the entire pipeline. Notice how the handler uses <span class="term" data-definition="Paginate means to fetch results in pages rather than all at once. The GitHub API returns at most 100 items per request, so the bot keeps asking for the next page until it has everything.">paginate</span> to fetch commits &mdash; because <span class="term" data-definition="Pagination is a technique for retrieving large lists in small chunks (pages). Instead of downloading 500 commits in one request, you get 100 at a time.">pagination</span> keeps things fast even on giant PRs.</p>
+      <p class="animate-in">Click through the animation below to watch a <span class="term" data-definition="A webhook is an automatic message sent from one app to another when something happens. GitHub sends a webhook to your server every time a pull request is opened, updated, or its title is edited.">webhook</span> travel through the entire pipeline.</p>
 
       <div class="flow-animation animate-in" data-steps='[
         {"highlight":"flow-actor-1","label":"Developer opens a pull request on GitHub"},
         {"highlight":"flow-actor-1","label":"GitHub fires a webhook to your server","packet":true,"from":"actor-1","to":"actor-2"},
         {"highlight":"flow-actor-2","label":"Probot receives the event and calls the handler","packet":true,"from":"actor-2","to":"actor-3"},
-        {"highlight":"flow-actor-3","label":"Handler fetches all commits from the GitHub API","packet":true,"from":"actor-3","to":"actor-1"},
-        {"highlight":"flow-actor-4","label":"Each commit message is checked against the rules","packet":true,"from":"actor-3","to":"actor-4"},
-        {"highlight":"flow-actor-5","label":"Results are formatted into a readable comment","packet":true,"from":"actor-4","to":"actor-5"},
+        {"highlight":"flow-actor-3","label":"Handler extracts the PR title from the payload"},
+        {"highlight":"flow-actor-4","label":"PR title is checked against the conventional commit rules","packet":true,"from":"actor-3","to":"actor-4"},
+        {"highlight":"flow-actor-5","label":"Results are formatted into a readable comment with squash merge reminder","packet":true,"from":"actor-4","to":"actor-5"},
         {"highlight":"flow-actor-1","label":"Check run + comment posted back to the PR","packet":true,"from":"actor-5","to":"actor-1"}
       ]'>
 
@@ -694,7 +694,7 @@
     <div class="screen" id="m3-screen-2">
       <h3 class="screen-heading animate-in">Group Chat</h3>
 
-      <p class="animate-in">Now watch the same pipeline play out as a conversation. A developer just opened PR #42 with three commits &mdash; two good ones and one bad one. See how the components coordinate.</p>
+      <p class="animate-in">Now watch the same pipeline play out as a conversation. A developer just opened PR #42 with the title &ldquo;updated stuff&rdquo;. See how the components coordinate.</p>
 
       <div class="chat-window animate-in" id="chat-module3">
         <div class="chat-messages">
@@ -719,7 +719,7 @@
             <div class="chat-avatar" style="background: var(--color-actor-3);">H</div>
             <div class="chat-bubble">
               <span class="chat-sender" style="color: var(--color-actor-3);">Handler</span>
-              <p>Let me grab all the commits on this PR... Found 3 commits.</p>
+              <p>Let me grab the PR title... It's &ldquo;updated stuff&rdquo;.</p>
             </div>
           </div>
 
@@ -727,7 +727,7 @@
             <div class="chat-avatar" style="background: var(--color-actor-3);">H</div>
             <div class="chat-bubble">
               <span class="chat-sender" style="color: var(--color-actor-3);">Handler</span>
-              <p>Linter, can you check these commit messages for me?</p>
+              <p>Linter, can you check this PR title for me?</p>
             </div>
           </div>
 
@@ -735,7 +735,7 @@
             <div class="chat-avatar" style="background: var(--color-actor-4);">L</div>
             <div class="chat-bubble">
               <span class="chat-sender" style="color: var(--color-actor-4);">Linter</span>
-              <p>Checking... &ldquo;feat: add login&rdquo; looks good. &ldquo;fix: typo&rdquo; looks good. But &ldquo;updated stuff&rdquo; has no type prefix!</p>
+              <p>Checking... &ldquo;updated stuff&rdquo; has no type prefix! It should start with feat:, fix:, etc.</p>
             </div>
           </div>
 
@@ -743,7 +743,7 @@
             <div class="chat-avatar" style="background: var(--color-actor-4);">L</div>
             <div class="chat-bubble">
               <span class="chat-sender" style="color: var(--color-actor-4);">Linter</span>
-              <p>Result: 2 valid, 1 invalid. Overall: FAIL.</p>
+              <p>Result: FAIL. The developer needs to update the PR title.</p>
             </div>
           </div>
 
@@ -759,7 +759,7 @@
             <div class="chat-avatar" style="background: var(--color-actor-5);">F</div>
             <div class="chat-bubble">
               <span class="chat-sender" style="color: var(--color-actor-5);">Formatter</span>
-              <p>Done! Posting the check run (failure) and comment to PR #42.</p>
+              <p>Done! Posting the check run (failure) and comment to PR #42. Told the developer to fix the title and use squash merge.</p>
             </div>
           </div>
 
@@ -833,7 +833,7 @@
     <div class="screen" id="m3-screen-4">
       <h3 class="screen-heading animate-in">Creating the Check Run</h3>
 
-      <p class="animate-in">After linting every commit, the handler creates a <span class="term" data-definition="A Check Run is a pass/fail badge that GitHub displays directly on a pull request. It tells reviewers at a glance whether automated checks passed or failed.">Check Run</span> &mdash; that green checkmark or red X you see on every pull request. Here is the exact code that does it.</p>
+      <p class="animate-in">After linting the PR title, the handler creates a <span class="term" data-definition="A Check Run is a pass/fail badge that GitHub displays directly on a pull request. It tells reviewers at a glance whether automated checks passed or failed.">Check Run</span> &mdash; that green checkmark or red X you see on every pull request. Here is the exact code that does it.</p>
 
       <div class="translation-block animate-in">
         <div class="translation-code">
@@ -860,7 +860,7 @@
             <div class="tl">...with the bot&apos;s display name...</div>
             <div class="tl">...attached to this specific commit (<span class="term" data-definition="A SHA is a unique fingerprint for a commit — a long string of letters and numbers that identifies exactly one version of the code.">SHA</span>)...</div>
             <div class="tl">...mark it as finished...</div>
-            <div class="tl">...if every commit was valid, the conclusion is &ldquo;success&rdquo; (green check);</div>
+            <div class="tl">...if the PR title was valid, the conclusion is &ldquo;success&rdquo; (green check);</div>
             <div class="tl">...otherwise, the conclusion is &ldquo;failure&rdquo; (red X).</div>
             <div class="tl">...and blank line...</div>
             <div class="tl">Attach a human-readable title...</div>
@@ -871,7 +871,7 @@
         </div>
       </div>
 
-      <p class="animate-in">The key decision is on the <code>conclusion</code> line. The ternary expression <code>summary.allValid ? 'success' : 'failure'</code> is a one-line if/else: &ldquo;Are all commits valid? If yes, success. If no, failure.&rdquo;</p>
+      <p class="animate-in">The key decision is on the <code>conclusion</code> line. The ternary expression <code>summary.allValid ? 'success' : 'failure'</code> is a one-line if/else: &ldquo;Is the PR title valid? If yes, success. If no, failure.&rdquo;</p>
 
       <p class="animate-in">The <span class="term" data-definition="The payload is the data that arrives with a webhook. For a pull request event, it includes the PR number, the branch name, the author, and more.">payload</span> gives us <code>pr.head.sha</code> &mdash; the latest commit&apos;s fingerprint &mdash; so GitHub knows exactly which commit to attach the badge to. The <span class="term" data-definition="In Probot, context is the object that carries everything about the current event: the payload data, the authenticated API client (octokit), and helper methods.">context</span> object provides the authenticated API client that actually sends the request.</p>
     </div>
@@ -971,7 +971,7 @@
     <header class="module-header animate-in">
       <span class="module-number">04</span>
       <h2 class="module-title">The Rulebook</h2>
-      <p class="module-subtitle">How the bot reads your commit messages, checks them against the rules, and tells you what went wrong.</p>
+      <p class="module-subtitle">How the bot reads your PR title, checks it against the rules, and tells you what went wrong.</p>
     </header>
 
     <!-- ═══════════════════════════════════════════════════════════
@@ -980,7 +980,7 @@
     <div class="screen" id="m4-screen-1">
       <h3 class="screen-heading animate-in">How the Inspector Works</h3>
 
-      <p class="animate-in">Think of a spell-checker, but for commit messages instead of essays. The <span class="term" data-definition="A linter is a tool that checks text or code against a set of formatting rules, flagging anything that doesn't match.">linter</span> never reads your code. It only reads the <strong>first line</strong> of each commit message and checks whether it follows the conventional format.</p>
+      <p class="animate-in">Think of a spell-checker, but for PR titles instead of essays. The <span class="term" data-definition="A linter is a tool that checks text or code against a set of formatting rules, flagging anything that doesn't match.">linter</span> never reads your code. It reads the PR title and checks whether it follows the conventional format. The same linting engine can check any text &mdash; here it receives the PR title from the handler.</p>
 
       <p class="animate-in">Here is the core loop that does all the checking:</p>
 
@@ -1160,7 +1160,7 @@
     <div class="screen" id="m4-screen-4">
       <h3 class="screen-heading animate-in">The Formatted Output</h3>
 
-      <p class="animate-in">Once the <span class="term" data-definition="A linter is a tool that checks text or code against a set of formatting rules, flagging anything that doesn't match.">linter</span> finishes, the bot needs to tell you what went wrong. The <code>formatComment</code> function builds a <span class="term" data-definition="Markdown is a lightweight text formatting language. Surrounding text with ** makes it bold, # makes a heading, and - makes a bullet point. GitHub renders Markdown into styled HTML automatically.">Markdown</span> comment that GitHub renders directly on your pull request.</p>
+      <p class="animate-in">Once the <span class="term" data-definition="A linter is a tool that checks text or code against a set of formatting rules, flagging anything that doesn't match.">linter</span> finishes, the bot needs to tell you what went wrong. The <code>formatComment</code> function builds a <span class="term" data-definition="Markdown is a lightweight text formatting language. Surrounding text with ** makes it bold, # makes a heading, and - makes a bullet point. GitHub renders Markdown into styled HTML automatically.">Markdown</span> comment that GitHub renders directly on your pull request. It also reminds developers to use squash merge.</p>
 
       <div class="translation-block animate-in">
         <div class="translation-code">
@@ -1168,17 +1168,12 @@
 <code><span class="code-keyword">for</span> (<span class="code-keyword">const</span> r <span class="code-keyword">of</span> summary.results) {
   <span class="code-keyword">if</span> (r.valid) <span class="code-keyword">continue</span>;
   lines.<span class="code-function">push</span>(
-    <span class="code-string">`### \`${r.sha.substring(0, 7)}\` ${r.message}`</span>
+    <span class="code-string">`**Current title:** ${r.message}`</span>
   );
   <span class="code-keyword">if</span> (r.errors.length <span class="code-operator">></span> <span class="code-number">0</span>) {
     lines.<span class="code-function">push</span>(<span class="code-string">'**Errors:**'</span>);
     <span class="code-keyword">for</span> (<span class="code-keyword">const</span> e <span class="code-keyword">of</span> r.errors)
       lines.<span class="code-function">push</span>(<span class="code-string">`- ${e}`</span>);
-  }
-  <span class="code-keyword">if</span> (r.warnings.length <span class="code-operator">></span> <span class="code-number">0</span>) {
-    lines.<span class="code-function">push</span>(<span class="code-string">'**Warnings:**'</span>);
-    <span class="code-keyword">for</span> (<span class="code-keyword">const</span> w <span class="code-keyword">of</span> r.warnings)
-      lines.<span class="code-function">push</span>(<span class="code-string">`- ${w}`</span>);
   }
 }</code>
         </div>
@@ -1186,10 +1181,9 @@
           <span class="translation-label">Plain English</span>
           <div class="translation-lines">
             <div class="tl">Go through every result from the linter.</div>
-            <div class="tl">If this commit passed, <strong>skip it</strong> &mdash; only show the failures.</div>
-            <div class="tl">For each failure, add a heading with the first 7 characters of the commit ID and the message. The <span class="term" data-definition="A template literal is a string wrapped in backticks (`) instead of quotes. It lets you embed variables directly inside the text using ${variable}, so you don't have to glue strings together manually.">template literal</span> <code>`...${r.sha}...`</code> drops the values right into the text.</div>
+            <div class="tl">If this result passed, <strong>skip it</strong> &mdash; only show the failures.</div>
+            <div class="tl">For the failure, show the current PR title text using a <span class="term" data-definition="A template literal is a string wrapped in backticks (`) instead of quotes. It lets you embed variables directly inside the text using ${variable}, so you don't have to glue strings together manually.">template literal</span>.</div>
             <div class="tl">If there are errors, list them as bullet points.</div>
-            <div class="tl">If there are warnings, list those too.</div>
           </div>
         </div>
       </div>
@@ -1201,15 +1195,16 @@
         <div class="callout-content">
           <span class="callout-title">Rendered GitHub Comment</span>
           <div style="font-family: var(--font-body); font-size: var(--text-sm); line-height: var(--leading-loose);">
-            <p style="font-size: var(--text-lg); font-weight: 700; color: var(--color-error); margin-bottom: var(--space-3);">&#10060; Conventional Commit Violations</p>
-            <p style="color: var(--color-text-secondary); margin-bottom: var(--space-4);">The following commits do not follow the <span style="color: var(--color-accent); text-decoration: underline;">Conventional Commits</span> specification:</p>
+            <p style="font-size: var(--text-lg); font-weight: 700; color: var(--color-error); margin-bottom: var(--space-3);">&#10060; PR Title Does Not Follow Conventional Commits</p>
+            <p style="color: var(--color-text-secondary); margin-bottom: var(--space-4);">Please update the PR title to follow the <span style="color: var(--color-accent); text-decoration: underline;">Conventional Commits</span> specification.</p>
             <div style="background: var(--color-surface); border-radius: var(--radius-sm); padding: var(--space-4); margin-bottom: var(--space-3); border: 1px solid var(--color-border-light);">
-              <p style="font-weight: 700; margin-bottom: var(--space-2);"><code style="font-family: var(--font-mono); background: var(--color-bg-code); color: #CDD6F4; padding: 2px 6px; border-radius: 4px; font-size: var(--text-xs);">a1b2c3d</code> fixed the login bug</p>
+              <p style="font-weight: 700; margin-bottom: var(--space-2);"><strong>Current title:</strong> fixed the login bug</p>
               <p style="font-weight: 700; color: var(--color-error); margin-bottom: var(--space-1);">Errors:</p>
               <p style="color: var(--color-text-secondary); margin: 0;">&bull; type-enum: type must be one of [feat, fix, chore, ...]</p>
             </div>
             <hr style="border: none; border-top: 1px solid var(--color-border-light); margin: var(--space-4) 0;">
             <p style="color: var(--color-text-muted); font-style: italic; margin: 0;"><em>Expected format:</em> <code style="font-family: var(--font-mono); background: var(--color-bg-code); color: #CDD6F4; padding: 2px 6px; border-radius: 4px; font-size: var(--text-xs);">type(scope): description</code></p>
+            <p style="color: var(--color-text-muted); margin-top: var(--space-2);">&#128161; <strong>Tip:</strong> Update the PR title above, and this check will re-run automatically. Use <strong>Squash and merge</strong> to keep a clean commit history.</p>
           </div>
         </div>
       </div>
@@ -1472,8 +1467,8 @@
           <span class="badge-desc">The unique ID GitHub assigns to your app</span>
         </div>
         <div class="badge-item animate-in">
-          <span class="badge-code">PRIVATE_KEY_PATH</span>
-          <span class="badge-desc">A cryptographic <span class="term" data-definition="A private key is a secret cryptographic file that proves your identity. It works with a matching public key &mdash; like a unique fingerprint only you possess. Anyone with your private key can impersonate you.">private key</span> that proves you are the app (like a fingerprint)</span>
+          <span class="badge-code">PRIVATE_KEY</span>
+          <span class="badge-desc">The contents of your cryptographic <span class="term" data-definition="A private key is a secret cryptographic file that proves your identity. It works with a matching public key &mdash; like a unique fingerprint only you possess. Anyone with your private key can impersonate you.">private key</span> that proves you are the app (like a fingerprint)</span>
         </div>
         <div class="badge-item animate-in">
           <span class="badge-code">WEBHOOK_SECRET</span>
@@ -1777,7 +1772,7 @@
           <div class="step-num">4</div>
           <div class="step-body">
             <strong>Add your environment variables</strong>
-            <p>In the Railway dashboard, add three variables: <code>APP_ID</code> (from Step 1), <code>PRIVATE_KEY</code> (paste the full contents of your .pem file), and <code>WEBHOOK_SECRET</code> (the random string you chose).</p>
+            <p>In the Railway dashboard, add four variables: <code>APP_ID</code> (from Step 1), <code>PRIVATE_KEY</code> (paste the full contents of your .pem file), <code>WEBHOOK_SECRET</code> (the random string you chose), and <code>HOST=0.0.0.0</code> (so Railway's proxy can reach the app).</p>
           </div>
         </div>
         <div class="step-card animate-in" style="--stagger-index: 4;">
@@ -1832,21 +1827,28 @@
           <div class="step-num">2</div>
           <div class="step-body">
             <strong>Open a test pull request</strong>
-            <p>Create a branch, add a commit with a deliberately bad message (like <code>testing stuff</code>), and open a PR.</p>
+            <p>Create a branch, make any commit, and open a PR with a deliberately bad title (like <code>testing stuff</code>).</p>
           </div>
         </div>
         <div class="step-card animate-in" style="--stagger-index: 2;">
           <div class="step-num">3</div>
           <div class="step-body">
             <strong>Watch the bot respond</strong>
-            <p>Within seconds, the bot should post a comment listing the violations and set a failing check status on your PR.</p>
+            <p>Within seconds, the bot should post a comment explaining the PR title doesn't follow the rules and reminding you to use squash merge. A failing check status appears on your PR.</p>
           </div>
         </div>
         <div class="step-card animate-in" style="--stagger-index: 3;">
           <div class="step-num">4</div>
           <div class="step-body">
-            <strong>Fix and verify</strong>
-            <p>Push a new commit with a proper message (like <code>fix: correct the commit format</code>). The bot updates its comment and the check turns green.</p>
+            <strong>Fix the title and verify</strong>
+            <p>Edit the PR title to something like <code>fix: correct the commit format</code>. The bot re-runs automatically and updates its comment. The check turns green.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 4;">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <strong>Enforce squash merging</strong>
+            <p>In your repo Settings &rarr; General &rarr; Pull Requests, uncheck &ldquo;Allow merge commits&rdquo; and &ldquo;Allow rebase merging.&rdquo; Keep only &ldquo;Allow squash merging&rdquo; checked. This ensures the PR title always becomes the final commit message.</p>
           </div>
         </div>
       </div>

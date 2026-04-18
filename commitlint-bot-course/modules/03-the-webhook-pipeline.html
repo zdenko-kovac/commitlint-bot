@@ -15,17 +15,17 @@
     <div class="screen" id="m3-screen-1">
       <h3 class="screen-heading animate-in">The Journey Begins</h3>
 
-      <p class="animate-in">Think of this like a package sorting facility. A package (the PR event) arrives at the loading dock (Probot), gets routed to the right inspector (handler), each item (commit) gets quality-checked (linter), a report gets written (formatter), and the results get shipped back (GitHub <span class="term" data-definition="An Application Programming Interface — a set of rules that lets two programs talk to each other over the internet.">API</span>).</p>
+      <p class="animate-in">Think of this like a package sorting facility. A package (the PR event) arrives at the loading dock (Probot), gets routed to the right inspector (handler), the PR title gets quality-checked (linter), a report gets written (formatter), and the results get shipped back (GitHub <span class="term" data-definition="An Application Programming Interface — a set of rules that lets two programs talk to each other over the internet.">API</span>).</p>
 
-      <p class="animate-in">Click through the animation below to watch a <span class="term" data-definition="A webhook is an automatic message sent from one app to another when something happens. GitHub sends a webhook to your server every time a pull request is opened or updated.">webhook</span> travel through the entire pipeline. Notice how the handler uses <span class="term" data-definition="Paginate means to fetch results in pages rather than all at once. The GitHub API returns at most 100 items per request, so the bot keeps asking for the next page until it has everything.">paginate</span> to fetch commits &mdash; because <span class="term" data-definition="Pagination is a technique for retrieving large lists in small chunks (pages). Instead of downloading 500 commits in one request, you get 100 at a time.">pagination</span> keeps things fast even on giant PRs.</p>
+      <p class="animate-in">Click through the animation below to watch a <span class="term" data-definition="A webhook is an automatic message sent from one app to another when something happens. GitHub sends a webhook to your server every time a pull request is opened, updated, or its title is edited.">webhook</span> travel through the entire pipeline.</p>
 
       <div class="flow-animation animate-in" data-steps='[
         {"highlight":"flow-actor-1","label":"Developer opens a pull request on GitHub"},
         {"highlight":"flow-actor-1","label":"GitHub fires a webhook to your server","packet":true,"from":"actor-1","to":"actor-2"},
         {"highlight":"flow-actor-2","label":"Probot receives the event and calls the handler","packet":true,"from":"actor-2","to":"actor-3"},
-        {"highlight":"flow-actor-3","label":"Handler fetches all commits from the GitHub API","packet":true,"from":"actor-3","to":"actor-1"},
-        {"highlight":"flow-actor-4","label":"Each commit message is checked against the rules","packet":true,"from":"actor-3","to":"actor-4"},
-        {"highlight":"flow-actor-5","label":"Results are formatted into a readable comment","packet":true,"from":"actor-4","to":"actor-5"},
+        {"highlight":"flow-actor-3","label":"Handler extracts the PR title from the payload"},
+        {"highlight":"flow-actor-4","label":"PR title is checked against the conventional commit rules","packet":true,"from":"actor-3","to":"actor-4"},
+        {"highlight":"flow-actor-5","label":"Results are formatted into a readable comment with squash merge reminder","packet":true,"from":"actor-4","to":"actor-5"},
         {"highlight":"flow-actor-1","label":"Check run + comment posted back to the PR","packet":true,"from":"actor-5","to":"actor-1"}
       ]'>
 
@@ -67,7 +67,7 @@
     <div class="screen" id="m3-screen-2">
       <h3 class="screen-heading animate-in">Group Chat</h3>
 
-      <p class="animate-in">Now watch the same pipeline play out as a conversation. A developer just opened PR #42 with three commits &mdash; two good ones and one bad one. See how the components coordinate.</p>
+      <p class="animate-in">Now watch the same pipeline play out as a conversation. A developer just opened PR #42 with the title &ldquo;updated stuff&rdquo;. See how the components coordinate.</p>
 
       <div class="chat-window animate-in" id="chat-module3">
         <div class="chat-messages">
@@ -92,7 +92,7 @@
             <div class="chat-avatar" style="background: var(--color-actor-3);">H</div>
             <div class="chat-bubble">
               <span class="chat-sender" style="color: var(--color-actor-3);">Handler</span>
-              <p>Let me grab all the commits on this PR... Found 3 commits.</p>
+              <p>Let me grab the PR title... It's &ldquo;updated stuff&rdquo;.</p>
             </div>
           </div>
 
@@ -100,7 +100,7 @@
             <div class="chat-avatar" style="background: var(--color-actor-3);">H</div>
             <div class="chat-bubble">
               <span class="chat-sender" style="color: var(--color-actor-3);">Handler</span>
-              <p>Linter, can you check these commit messages for me?</p>
+              <p>Linter, can you check this PR title for me?</p>
             </div>
           </div>
 
@@ -108,7 +108,7 @@
             <div class="chat-avatar" style="background: var(--color-actor-4);">L</div>
             <div class="chat-bubble">
               <span class="chat-sender" style="color: var(--color-actor-4);">Linter</span>
-              <p>Checking... &ldquo;feat: add login&rdquo; looks good. &ldquo;fix: typo&rdquo; looks good. But &ldquo;updated stuff&rdquo; has no type prefix!</p>
+              <p>Checking... &ldquo;updated stuff&rdquo; has no type prefix! It should start with feat:, fix:, etc.</p>
             </div>
           </div>
 
@@ -116,7 +116,7 @@
             <div class="chat-avatar" style="background: var(--color-actor-4);">L</div>
             <div class="chat-bubble">
               <span class="chat-sender" style="color: var(--color-actor-4);">Linter</span>
-              <p>Result: 2 valid, 1 invalid. Overall: FAIL.</p>
+              <p>Result: FAIL. The developer needs to update the PR title.</p>
             </div>
           </div>
 
@@ -132,7 +132,7 @@
             <div class="chat-avatar" style="background: var(--color-actor-5);">F</div>
             <div class="chat-bubble">
               <span class="chat-sender" style="color: var(--color-actor-5);">Formatter</span>
-              <p>Done! Posting the check run (failure) and comment to PR #42.</p>
+              <p>Done! Posting the check run (failure) and comment to PR #42. Told the developer to fix the title and use squash merge.</p>
             </div>
           </div>
 
@@ -206,7 +206,7 @@
     <div class="screen" id="m3-screen-4">
       <h3 class="screen-heading animate-in">Creating the Check Run</h3>
 
-      <p class="animate-in">After linting every commit, the handler creates a <span class="term" data-definition="A Check Run is a pass/fail badge that GitHub displays directly on a pull request. It tells reviewers at a glance whether automated checks passed or failed.">Check Run</span> &mdash; that green checkmark or red X you see on every pull request. Here is the exact code that does it.</p>
+      <p class="animate-in">After linting the PR title, the handler creates a <span class="term" data-definition="A Check Run is a pass/fail badge that GitHub displays directly on a pull request. It tells reviewers at a glance whether automated checks passed or failed.">Check Run</span> &mdash; that green checkmark or red X you see on every pull request. Here is the exact code that does it.</p>
 
       <div class="translation-block animate-in">
         <div class="translation-code">
@@ -233,7 +233,7 @@
             <div class="tl">...with the bot&apos;s display name...</div>
             <div class="tl">...attached to this specific commit (<span class="term" data-definition="A SHA is a unique fingerprint for a commit — a long string of letters and numbers that identifies exactly one version of the code.">SHA</span>)...</div>
             <div class="tl">...mark it as finished...</div>
-            <div class="tl">...if every commit was valid, the conclusion is &ldquo;success&rdquo; (green check);</div>
+            <div class="tl">...if the PR title was valid, the conclusion is &ldquo;success&rdquo; (green check);</div>
             <div class="tl">...otherwise, the conclusion is &ldquo;failure&rdquo; (red X).</div>
             <div class="tl">...and blank line...</div>
             <div class="tl">Attach a human-readable title...</div>
@@ -244,7 +244,7 @@
         </div>
       </div>
 
-      <p class="animate-in">The key decision is on the <code>conclusion</code> line. The ternary expression <code>summary.allValid ? 'success' : 'failure'</code> is a one-line if/else: &ldquo;Are all commits valid? If yes, success. If no, failure.&rdquo;</p>
+      <p class="animate-in">The key decision is on the <code>conclusion</code> line. The ternary expression <code>summary.allValid ? 'success' : 'failure'</code> is a one-line if/else: &ldquo;Is the PR title valid? If yes, success. If no, failure.&rdquo;</p>
 
       <p class="animate-in">The <span class="term" data-definition="The payload is the data that arrives with a webhook. For a pull request event, it includes the PR number, the branch name, the author, and more.">payload</span> gives us <code>pr.head.sha</code> &mdash; the latest commit&apos;s fingerprint &mdash; so GitHub knows exactly which commit to attach the badge to. The <span class="term" data-definition="In Probot, context is the object that carries everything about the current event: the payload data, the authenticated API client (octokit), and helper methods.">context</span> object provides the authenticated API client that actually sends the request.</p>
     </div>

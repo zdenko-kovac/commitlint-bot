@@ -159,7 +159,7 @@
           <div class="step-num">4</div>
           <div class="step-body">
             <strong>Add your environment variables</strong>
-            <p>In the Railway dashboard, add three variables: <code>APP_ID</code> (from Step 1), <code>PRIVATE_KEY</code> (paste the full contents of your .pem file), and <code>WEBHOOK_SECRET</code> (the random string you chose).</p>
+            <p>In the Railway dashboard, add four variables: <code>APP_ID</code> (from Step 1), <code>PRIVATE_KEY</code> (paste the full contents of your .pem file), <code>WEBHOOK_SECRET</code> (the random string you chose), and <code>HOST=0.0.0.0</code> (so Railway's proxy can reach the app).</p>
           </div>
         </div>
         <div class="step-card animate-in" style="--stagger-index: 4;">
@@ -214,21 +214,28 @@
           <div class="step-num">2</div>
           <div class="step-body">
             <strong>Open a test pull request</strong>
-            <p>Create a branch, add a commit with a deliberately bad message (like <code>testing stuff</code>), and open a PR.</p>
+            <p>Create a branch, make any commit, and open a PR with a deliberately bad title (like <code>testing stuff</code>).</p>
           </div>
         </div>
         <div class="step-card animate-in" style="--stagger-index: 2;">
           <div class="step-num">3</div>
           <div class="step-body">
             <strong>Watch the bot respond</strong>
-            <p>Within seconds, the bot should post a comment listing the violations and set a failing check status on your PR.</p>
+            <p>Within seconds, the bot should post a comment explaining the PR title doesn't follow the rules and reminding you to use squash merge. A failing check status appears on your PR.</p>
           </div>
         </div>
         <div class="step-card animate-in" style="--stagger-index: 3;">
           <div class="step-num">4</div>
           <div class="step-body">
-            <strong>Fix and verify</strong>
-            <p>Push a new commit with a proper message (like <code>fix: correct the commit format</code>). The bot updates its comment and the check turns green.</p>
+            <strong>Fix the title and verify</strong>
+            <p>Edit the PR title to something like <code>fix: correct the commit format</code>. The bot re-runs automatically and updates its comment. The check turns green.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 4;">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <strong>Enforce squash merging</strong>
+            <p>In your repo Settings &rarr; General &rarr; Pull Requests, uncheck &ldquo;Allow merge commits&rdquo; and &ldquo;Allow rebase merging.&rdquo; Keep only &ldquo;Allow squash merging&rdquo; checked. This ensures the PR title always becomes the final commit message.</p>
           </div>
         </div>
       </div>

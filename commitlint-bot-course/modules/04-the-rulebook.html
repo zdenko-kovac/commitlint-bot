@@ -7,7 +7,7 @@
     <header class="module-header animate-in">
       <span class="module-number">04</span>
       <h2 class="module-title">The Rulebook</h2>
-      <p class="module-subtitle">How the bot reads your commit messages, checks them against the rules, and tells you what went wrong.</p>
+      <p class="module-subtitle">How the bot reads your PR title, checks it against the rules, and tells you what went wrong.</p>
     </header>
 
     <!-- ═══════════════════════════════════════════════════════════
@@ -16,7 +16,7 @@
     <div class="screen" id="m4-screen-1">
       <h3 class="screen-heading animate-in">How the Inspector Works</h3>
 
-      <p class="animate-in">Think of a spell-checker, but for commit messages instead of essays. The <span class="term" data-definition="A linter is a tool that checks text or code against a set of formatting rules, flagging anything that doesn't match.">linter</span> never reads your code. It only reads the <strong>first line</strong> of each commit message and checks whether it follows the conventional format.</p>
+      <p class="animate-in">Think of a spell-checker, but for PR titles instead of essays. The <span class="term" data-definition="A linter is a tool that checks text or code against a set of formatting rules, flagging anything that doesn't match.">linter</span> never reads your code. It reads the PR title and checks whether it follows the conventional format. The same linting engine can check any text &mdash; here it receives the PR title from the handler.</p>
 
       <p class="animate-in">Here is the core loop that does all the checking:</p>
 
@@ -196,7 +196,7 @@
     <div class="screen" id="m4-screen-4">
       <h3 class="screen-heading animate-in">The Formatted Output</h3>
 
-      <p class="animate-in">Once the <span class="term" data-definition="A linter is a tool that checks text or code against a set of formatting rules, flagging anything that doesn't match.">linter</span> finishes, the bot needs to tell you what went wrong. The <code>formatComment</code> function builds a <span class="term" data-definition="Markdown is a lightweight text formatting language. Surrounding text with ** makes it bold, # makes a heading, and - makes a bullet point. GitHub renders Markdown into styled HTML automatically.">Markdown</span> comment that GitHub renders directly on your pull request.</p>
+      <p class="animate-in">Once the <span class="term" data-definition="A linter is a tool that checks text or code against a set of formatting rules, flagging anything that doesn't match.">linter</span> finishes, the bot needs to tell you what went wrong. The <code>formatComment</code> function builds a <span class="term" data-definition="Markdown is a lightweight text formatting language. Surrounding text with ** makes it bold, # makes a heading, and - makes a bullet point. GitHub renders Markdown into styled HTML automatically.">Markdown</span> comment that GitHub renders directly on your pull request. It also reminds developers to use squash merge.</p>
 
       <div class="translation-block animate-in">
         <div class="translation-code">
@@ -204,17 +204,12 @@
 <code><span class="code-keyword">for</span> (<span class="code-keyword">const</span> r <span class="code-keyword">of</span> summary.results) {
   <span class="code-keyword">if</span> (r.valid) <span class="code-keyword">continue</span>;
   lines.<span class="code-function">push</span>(
-    <span class="code-string">`### \`${r.sha.substring(0, 7)}\` ${r.message}`</span>
+    <span class="code-string">`**Current title:** ${r.message}`</span>
   );
   <span class="code-keyword">if</span> (r.errors.length <span class="code-operator">></span> <span class="code-number">0</span>) {
     lines.<span class="code-function">push</span>(<span class="code-string">'**Errors:**'</span>);
     <span class="code-keyword">for</span> (<span class="code-keyword">const</span> e <span class="code-keyword">of</span> r.errors)
       lines.<span class="code-function">push</span>(<span class="code-string">`- ${e}`</span>);
-  }
-  <span class="code-keyword">if</span> (r.warnings.length <span class="code-operator">></span> <span class="code-number">0</span>) {
-    lines.<span class="code-function">push</span>(<span class="code-string">'**Warnings:**'</span>);
-    <span class="code-keyword">for</span> (<span class="code-keyword">const</span> w <span class="code-keyword">of</span> r.warnings)
-      lines.<span class="code-function">push</span>(<span class="code-string">`- ${w}`</span>);
   }
 }</code>
         </div>
@@ -222,10 +217,9 @@
           <span class="translation-label">Plain English</span>
           <div class="translation-lines">
             <div class="tl">Go through every result from the linter.</div>
-            <div class="tl">If this commit passed, <strong>skip it</strong> &mdash; only show the failures.</div>
-            <div class="tl">For each failure, add a heading with the first 7 characters of the commit ID and the message. The <span class="term" data-definition="A template literal is a string wrapped in backticks (`) instead of quotes. It lets you embed variables directly inside the text using ${variable}, so you don't have to glue strings together manually.">template literal</span> <code>`...${r.sha}...`</code> drops the values right into the text.</div>
+            <div class="tl">If this result passed, <strong>skip it</strong> &mdash; only show the failures.</div>
+            <div class="tl">For the failure, show the current PR title text using a <span class="term" data-definition="A template literal is a string wrapped in backticks (`) instead of quotes. It lets you embed variables directly inside the text using ${variable}, so you don't have to glue strings together manually.">template literal</span>.</div>
             <div class="tl">If there are errors, list them as bullet points.</div>
-            <div class="tl">If there are warnings, list those too.</div>
           </div>
         </div>
       </div>
@@ -237,15 +231,16 @@
         <div class="callout-content">
           <span class="callout-title">Rendered GitHub Comment</span>
           <div style="font-family: var(--font-body); font-size: var(--text-sm); line-height: var(--leading-loose);">
-            <p style="font-size: var(--text-lg); font-weight: 700; color: var(--color-error); margin-bottom: var(--space-3);">&#10060; Conventional Commit Violations</p>
-            <p style="color: var(--color-text-secondary); margin-bottom: var(--space-4);">The following commits do not follow the <span style="color: var(--color-accent); text-decoration: underline;">Conventional Commits</span> specification:</p>
+            <p style="font-size: var(--text-lg); font-weight: 700; color: var(--color-error); margin-bottom: var(--space-3);">&#10060; PR Title Does Not Follow Conventional Commits</p>
+            <p style="color: var(--color-text-secondary); margin-bottom: var(--space-4);">Please update the PR title to follow the <span style="color: var(--color-accent); text-decoration: underline;">Conventional Commits</span> specification.</p>
             <div style="background: var(--color-surface); border-radius: var(--radius-sm); padding: var(--space-4); margin-bottom: var(--space-3); border: 1px solid var(--color-border-light);">
-              <p style="font-weight: 700; margin-bottom: var(--space-2);"><code style="font-family: var(--font-mono); background: var(--color-bg-code); color: #CDD6F4; padding: 2px 6px; border-radius: 4px; font-size: var(--text-xs);">a1b2c3d</code> fixed the login bug</p>
+              <p style="font-weight: 700; margin-bottom: var(--space-2);"><strong>Current title:</strong> fixed the login bug</p>
               <p style="font-weight: 700; color: var(--color-error); margin-bottom: var(--space-1);">Errors:</p>
               <p style="color: var(--color-text-secondary); margin: 0;">&bull; type-enum: type must be one of [feat, fix, chore, ...]</p>
             </div>
             <hr style="border: none; border-top: 1px solid var(--color-border-light); margin: var(--space-4) 0;">
             <p style="color: var(--color-text-muted); font-style: italic; margin: 0;"><em>Expected format:</em> <code style="font-family: var(--font-mono); background: var(--color-bg-code); color: #CDD6F4; padding: 2px 6px; border-radius: 4px; font-size: var(--text-xs);">type(scope): description</code></p>
+            <p style="color: var(--color-text-muted); margin-top: var(--space-2);">&#128161; <strong>Tip:</strong> Update the PR title above, and this check will re-run automatically. Use <strong>Squash and merge</strong> to keep a clean commit history.</p>
           </div>
         </div>
       </div>

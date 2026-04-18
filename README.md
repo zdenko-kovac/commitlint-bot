@@ -1,25 +1,28 @@
-# commitlint-bot
+# lint-pr-title
 
-A GitHub App built with [Probot](https://probot.github.io/) that enforces [Conventional Commits](https://www.conventionalcommits.org/) on pull requests. When a PR is opened or updated, the bot checks every commit message and posts a detailed comment with any violations.
+A GitHub App built with [Probot](https://probot.github.io/) that enforces [Conventional Commits](https://www.conventionalcommits.org/) on pull request titles. When a PR is opened, updated, or its title is edited, the bot checks the PR title and posts a detailed comment with any violations. Designed for a squash-merge workflow where the PR title becomes the final commit message.
 
 ## What it does
 
-1. Listens for `pull_request.opened` and `pull_request.synchronize` events
-2. Fetches all commits on the PR via the GitHub API
-3. Lints each commit message against the [Conventional Commits](https://www.conventionalcommits.org/) spec
-4. Creates a Check Run (pass/fail badge) on the PR
-5. Posts (or updates) a comment listing violations — or a green checkmark if all pass
+1. Listens for `pull_request.opened`, `pull_request.synchronize`, and `pull_request.edited` events
+2. Lints the PR title against the [Conventional Commits](https://www.conventionalcommits.org/) spec
+3. Creates a Check Run (pass/fail badge) on the PR
+4. Posts (or updates) a comment — guides developers to fix the title and use **Squash and merge**
 
 ### Example output
 
 **All good:**
-> ✅ All commits follow conventional commit format
+> ✅ PR title follows conventional commit format
+>
+> 💡 **Remember:** Use **Squash and merge** when merging this PR so the PR title becomes the commit message.
 
 **Violations found:**
-> ❌ Conventional Commit Violations
+> ❌ PR Title Does Not Follow Conventional Commits
 >
-> `ccc3333` added some stuff
+> **Current title:** added some stuff
 > - type-enum: type must be one of [feat, fix, chore, ...]
+>
+> 💡 **Tip:** Update the PR title above, and this check will re-run automatically. Use **Squash and merge** to keep a clean commit history.
 
 ## Setup
 
@@ -45,8 +48,9 @@ cp .env.example .env
 | Variable | Description |
 |----------|-------------|
 | `APP_ID` | Your GitHub App's ID |
-| `PRIVATE_KEY_PATH` | Path to the `.pem` private key file |
+| `PRIVATE_KEY` | Full contents of the `.pem` private key (or use `PRIVATE_KEY_PATH` for local dev) |
 | `WEBHOOK_SECRET` | The webhook secret you set when creating the app |
+| `HOST` | Set to `0.0.0.0` on Railway/cloud platforms |
 | `LOG_LEVEL` | Logging verbosity (`debug`, `info`, `warn`, `error`) |
 | `PORT` | Server port (default: `3000`) |
 
@@ -59,7 +63,13 @@ cp .env.example .env
 | Contents | Read | Read commit messages |
 | Metadata | Read | Required for all GitHub Apps |
 
-Subscribe to the **Pull Request** event.
+Subscribe to the **Pull Request** event (including `opened`, `synchronize`, and `edited` actions).
+
+## Recommended repo settings
+
+For the best workflow, enforce squash merging on repos where the bot is installed:
+
+**Settings → General → Pull Requests** — keep only "Allow squash merging" checked. This ensures the PR title always becomes the final commit message.
 
 ## Development
 
@@ -83,19 +93,20 @@ npm run lint
 
 1. Push this repo to GitHub
 2. Connect your repo on [Railway](https://railway.app), [Render](https://render.com), or [Fly.io](https://fly.io)
-3. Set the three environment variables (`APP_ID`, `PRIVATE_KEY`, `WEBHOOK_SECRET`)
+3. Set the environment variables (`APP_ID`, `PRIVATE_KEY`, `WEBHOOK_SECRET`, `HOST=0.0.0.0`)
 4. Update your GitHub App's webhook URL to `https://your-app-url/api/github/webhooks`
 5. Install the app on your repos
+6. In each repo, enable only squash merging (Settings → Pull Requests)
 
 ### Docker
 
 ```bash
-docker build -t commitlint-bot .
+docker build -t lint-pr-title .
 docker run -p 3000:3000 \
   -e APP_ID=your-app-id \
   -e PRIVATE_KEY="$(cat your-key.pem)" \
   -e WEBHOOK_SECRET=your-secret \
-  commitlint-bot
+  lint-pr-title
 ```
 
 ### Kubernetes (Helm)
@@ -103,7 +114,7 @@ docker run -p 3000:3000 \
 For organizations with existing K8s infrastructure:
 
 ```bash
-helm install commitlint-bot ./helm/commitlint-bot \
+helm install lint-pr-title ./helm/commitlint-bot \
   --set github.appId=your-app-id \
   --set github.privateKey="$(cat your-key.pem)" \
   --set github.webhookSecret=your-secret
@@ -117,11 +128,11 @@ The Helm chart includes auto-scaling (2–10 replicas), health probes, TLS ingre
 src/
   index.ts                  # Entry point — registers event listeners
   handlers/
-    pull-request.ts         # Orchestrates: fetch commits → lint → report
+    pull-request.ts         # Orchestrates: lint PR title → report
   services/
-    commit-linter.ts        # Loads rules and lints each commit message
+    commit-linter.ts        # Loads rules and lints the PR title
   utils/
-    format.ts               # Formats the GitHub comment and check output
+    format.ts               # Formats the GitHub comment and check output (includes squash merge guidance)
 tests/                      # Vitest test suite
 helm/                       # Kubernetes Helm chart
 commitlint.config.js        # Conventional commit rules configuration
