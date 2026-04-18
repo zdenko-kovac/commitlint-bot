@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How commitlint-bot Works</title>
+
+  <!-- Google Fonts: Bricolage Grotesque · DM Sans · JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    :root {
+      --color-accent:       #2A7B9B;
+      --color-accent-hover: #1F6280;
+      --color-accent-light: #E4F2F7;
+      --color-accent-muted: #5A9DB8;
+    }
+  </style>
+
+  <script src="main.js" defer></script>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+    <div class="nav-inner">
+      <span class="nav-title">How commitlint-bot Works</span>
+      <div class="nav-dots" id="nav-dots" role="tablist">
+        <button class="nav-dot" data-target="module-1" data-tooltip="What This Bot Does" role="tab" aria-label="Module 1: What This Bot Does"></button>
+        <button class="nav-dot" data-target="module-2" data-tooltip="Meet the Cast" role="tab" aria-label="Module 2: Meet the Cast"></button>
+        <button class="nav-dot" data-target="module-3" data-tooltip="The Webhook Pipeline" role="tab" aria-label="Module 3: The Webhook Pipeline"></button>
+        <button class="nav-dot" data-target="module-4" data-tooltip="The Rulebook" role="tab" aria-label="Module 4: The Rulebook"></button>
+        <button class="nav-dot" data-target="module-5" data-tooltip="Ship It" role="tab" aria-label="Module 5: Ship It"></button>
+        <button class="nav-dot" data-target="module-6" data-tooltip="How to Deploy" role="tab" aria-label="Module 6: How to Deploy"></button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- modules/*.html content is assembled here by build.sh -->
+<!-- ============================================================
+     MODULE 1 — What This Bot Does
+     Background: var(--color-bg) (even module)
+     ============================================================ -->
+<section class="module" id="module-1" style="background: var(--color-bg);">
+  <div class="module-content">
+
+    <!-- Module Header -->
+    <header class="module-header animate-in">
+      <span class="module-number">01</span>
+      <h2 class="module-title">What This Bot Does</h2>
+      <p class="module-subtitle">The invisible quality gate that checks every pull request before humans even look at it.</p>
+    </header>
+
+    <!-- ──────────────────────────────────────────────────────────
+         SCREEN 1 — The Hook
+         ────────────────────────────────────────────────────────── -->
+    <div class="screen" id="m1-screen-1">
+      <h3 class="screen-heading animate-in">The Experience</h3>
+
+      <p class="animate-in">
+        Imagine you open a <span class="term" data-definition="A pull request (PR) is a proposal to merge code changes from one branch into another. It lets teammates review your work before it becomes part of the main project.">pull request</span> on GitHub.
+        Within seconds, a comment appears telling you your <span class="term" data-definition="A commit is a saved snapshot of your code changes. Each commit has a message describing what changed and why.">commit</span> messages don't follow the rules.
+        That's <strong>commitlint-bot</strong>.
+      </p>
+
+      <p class="animate-in">
+        It's a <span class="term" data-definition="A GitHub App is an automated program that integrates with GitHub. It can listen for events (like new PRs), read repository data, and take actions (like posting comments) — all without a human clicking anything.">GitHub App</span> that automatically inspects every commit message on your PR and tells you whether they pass or fail a set of formatting rules.
+        No human has to remember to check. The bot does it instantly, every time.
+      </p>
+
+      <!-- Flow Diagram -->
+      <div class="flow-steps animate-in" style="justify-content: center;">
+        <div class="flow-step">
+          <div class="flow-step-num">1</div>
+          <p>Developer pushes code</p>
+        </div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-step">
+          <div class="flow-step-num">2</div>
+          <p>PR is opened or updated</p>
+        </div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-step">
+          <div class="flow-step-num">3</div>
+          <p>Bot activates automatically</p>
+        </div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-step">
+          <div class="flow-step-num">4</div>
+          <p>Comment &amp; status badge appear</p>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#9432;</span>
+        <div class="callout-content">
+          <span class="callout-title">How does it know?</span>
+          <p>
+            GitHub sends a <span class="term" data-definition="A webhook is an automatic notification. When something happens on GitHub (like a PR being opened), GitHub sends a small data package to a URL you configure — like a text alert for your server.">webhook</span> — a real-time notification — to the bot every time a PR is opened or updated.
+            The bot doesn't poll or wait. It reacts the moment something happens.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────────────────────
+         SCREEN 2 — What are Conventional Commits?
+         ────────────────────────────────────────────────────────── -->
+    <div class="screen" id="m1-screen-2">
+      <h3 class="screen-heading animate-in">What Are Conventional Commits?</h3>
+
+      <p class="animate-in">
+        <span class="term" data-definition="Conventional Commits is a specification for writing commit messages in a structured format. It uses prefixes like feat:, fix:, and chore: so that humans and tools can instantly understand what a change does.">Conventional commits</span> are a simple naming convention for commit messages.
+        Every message starts with a <strong>type</strong> (like <code>feat</code> or <code>fix</code>), an optional scope in parentheses, and then a colon followed by a short description.
+      </p>
+
+      <p class="animate-in">
+        Think of it like standardized labels on packages at a warehouse.
+        Anyone — human or machine — can instantly know what changed and why, without opening the box.
+      </p>
+
+      <!-- Good examples -->
+      <h4 class="animate-in" style="font-family: var(--font-display); font-weight: 600; color: var(--color-success); margin-bottom: var(--space-2); margin-top: var(--space-6);">Good commit messages</h4>
+      <div class="badge-list animate-in stagger-children">
+        <div class="badge-item animate-in" style="--stagger-index: 0; border-left: 3px solid var(--color-success);">
+          <span class="badge-code" style="color: #A6E3A1;">feat(auth): add login endpoint</span>
+          <span class="badge-desc">New feature, scoped to the auth module</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index: 1; border-left: 3px solid var(--color-success);">
+          <span class="badge-code" style="color: #A6E3A1;">fix: resolve null pointer in search</span>
+          <span class="badge-desc">Bug fix, no specific scope needed</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index: 2; border-left: 3px solid var(--color-success);">
+          <span class="badge-code" style="color: #A6E3A1;">chore: update dependencies</span>
+          <span class="badge-desc">Maintenance task, not a feature or fix</span>
+        </div>
+      </div>
+
+      <!-- Bad examples -->
+      <h4 class="animate-in" style="font-family: var(--font-display); font-weight: 600; color: var(--color-error); margin-bottom: var(--space-2); margin-top: var(--space-6);">Bad commit messages</h4>
+      <div class="badge-list animate-in stagger-children">
+        <div class="badge-item animate-in" style="--stagger-index: 0; border-left: 3px solid var(--color-error);">
+          <span class="badge-code" style="color: #F38BA8;">added some stuff</span>
+          <span class="badge-desc">No type prefix, vague description</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index: 1; border-left: 3px solid var(--color-error);">
+          <span class="badge-code" style="color: #F38BA8;">WIP</span>
+          <span class="badge-desc">Tells nobody anything — what work? What's in progress?</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index: 2; border-left: 3px solid var(--color-error);">
+          <span class="badge-code" style="color: #F38BA8;">fixed it</span>
+          <span class="badge-desc">Fixed what? No type, no context, no clarity</span>
+        </div>
+      </div>
+
+      <!-- Aha callout -->
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#128161;</span>
+        <div class="callout-content">
+          <span class="callout-title">The "aha" moment</span>
+          <p>
+            Conventional commits are like standardized labels on packages — they let anyone (human or machine) instantly know <em>what changed</em> and <em>why</em>.
+            Automated tools can use them to generate changelogs, decide version bumps, and enforce quality gates. That's exactly what commitlint-bot does.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────────────────────
+         SCREEN 3 — The Entry Point
+         ────────────────────────────────────────────────────────── -->
+    <div class="screen" id="m1-screen-3">
+      <h3 class="screen-heading animate-in">The Entry Point</h3>
+
+      <p class="animate-in">
+        Every app has a starting point — the very first file that runs.
+        In this codebase, the <span class="term" data-definition="The entry point is the first file or function that runs when an application starts. Everything else flows from here. It's the front door of the codebase.">entry point</span> is <code>src/index.ts</code>.
+        It's surprisingly small.
+      </p>
+
+      <p class="animate-in">
+        The bot is built with <span class="term" data-definition="Probot is a framework (a toolkit) for building GitHub Apps in Node.js. It handles all the plumbing — receiving webhooks, authenticating with GitHub — so you can focus on your bot's logic.">Probot</span>, a framework that takes care of all the plumbing for receiving GitHub notifications and authenticating with the API.
+        All this code has to do is say: "when <em>this</em> happens, run <em>that</em>."
+      </p>
+
+      <!-- Translation Block: Code ↔ English -->
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">src/index.ts</span>
+<code><span class="code-line"><span class="code-keyword">import</span> <span class="code-keyword">type</span> { <span class="code-function">Probot</span> } <span class="code-keyword">from</span> <span class="code-string">'probot'</span>;</span>
+<span class="code-line"><span class="code-keyword">import</span> { <span class="code-function">handlePullRequest</span> } <span class="code-keyword">from</span> <span class="code-string">'./handlers/pull-request'</span>;</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line"><span class="code-keyword">export default function</span> <span class="code-function">app</span>(<span class="code-property">probot</span>: <span class="code-function">Probot</span>): <span class="code-keyword">void</span> {</span>
+<span class="code-line">  <span class="code-property">probot</span>.<span class="code-function">on</span>(</span>
+<span class="code-line">    [<span class="code-string">'pull_request.opened'</span>, <span class="code-string">'pull_request.synchronize'</span>],</span>
+<span class="code-line">    <span class="code-function">handlePullRequest</span></span>
+<span class="code-line">  );</span>
+<span class="code-line">}</span></code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">In plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Load the type definitions for Probot so the code knows what tools are available.</div>
+            <div class="tl">Load the <span class="term" data-definition="A handler is a function that runs in response to an event. When something happens (like a PR being opened), the handler is the code that decides what to do about it.">handler</span> — the function that actually does the work when a PR comes in.</div>
+            <div class="tl">&nbsp;</div>
+            <div class="tl">Create the app and give it access to Probot's toolkit.</div>
+            <div class="tl">Register a listener: "Hey Probot, watch for these <span class="term" data-definition="An event is a signal that something happened. GitHub fires events like 'pull_request.opened' (a new PR) or 'pull_request.synchronize' (new commits pushed to an existing PR). Your code listens for these and reacts.">events</span>..."</div>
+            <div class="tl">...specifically, when a PR is <strong>opened</strong> or when new commits are <strong>pushed</strong> to an existing PR...</div>
+            <div class="tl">...run the <code>handlePullRequest</code> function.</div>
+            <div class="tl">That's it. Close up shop.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metaphor callout -->
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#128247;</span>
+        <div class="callout-content">
+          <span class="callout-title">Think of it like a security camera control room</span>
+          <p>
+            This code is the control room. It doesn't handle the incident — it just watches the monitors.
+            The moment it sees movement (a PR opened or updated), it calls the guard (<code>handlePullRequest</code>) to go investigate.
+            It's a tripwire: all it does is listen and delegate.
+          </p>
+        </div>
+      </div>
+
+      <p class="animate-in">
+        Notice the code creates a <span class="term" data-definition="A check run is a status indicator on a GitHub pull request. It shows a green checkmark or red X next to the PR, letting everyone see at a glance whether automated checks passed or failed.">check run</span> and posts a comment — but that logic lives in the handler, not here.
+        This file's only job is wiring: connect the <span class="term" data-definition="An event is a signal that something happened. GitHub fires events like 'pull_request.opened' (a new PR) or 'pull_request.synchronize' (new commits pushed to an existing PR). Your code listens for these and reacts.">event</span> to the response.
+      </p>
+    </div>
+
+    <!-- ──────────────────────────────────────────────────────────
+         SCREEN 4 — Quiz
+         ────────────────────────────────────────────────────────── -->
+    <div class="screen" id="m1-screen-4">
+      <h3 class="screen-heading animate-in">Check Your Understanding</h3>
+
+      <div class="quiz-container animate-in" id="m1-quiz">
+
+        <!-- Question 1 -->
+        <div class="quiz-question-block"
+             data-correct="a"
+             data-explanation-right="The bot enforces conventional commit rules. A vague message like 'updated stuff' has no type prefix (feat:, fix:, etc.), so the check fails and a comment lists the violation."
+             data-explanation-wrong="The bot checks every commit message against conventional commit rules. 'updated stuff' has no type prefix, so the bot would fail the check and post a comment explaining the violation.">
+          <p class="quiz-question">1. A teammate's PR has the commit message "updated stuff". What will commitlint-bot do?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Fail the check and post a comment listing the violation
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Silently pass — the bot only checks for profanity
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Automatically rewrite the commit message to add a prefix
+            </button>
+            <button class="quiz-option" data-value="d" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Close the pull request entirely
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="quiz-question-block"
+             data-correct="b"
+             data-explanation-right="The entry point in src/index.ts listens for exactly two events: 'pull_request.opened' (a new PR) and 'pull_request.synchronize' (new commits pushed to an existing PR)."
+             data-explanation-wrong="Look back at the code in Screen 3. The probot.on() call specifies two events: 'pull_request.opened' and 'pull_request.synchronize'. Those are the only triggers.">
+          <p class="quiz-question">2. Which events trigger the bot to run?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Every push to any branch in the repository
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              PR opened and PR synchronized (updated with new commits)
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Only when a PR is merged into the main branch
+            </button>
+            <button class="quiz-option" data-value="d" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              When someone manually clicks a "Run bot" button on the PR
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="quiz-question-block"
+             data-correct="c"
+             data-explanation-right="The bot lints every commit on the PR. If even one commit message violates the rules, the overall check fails. All commits must pass for the green checkmark."
+             data-explanation-wrong="The bot doesn't just check the latest commit — it fetches and lints all commits on the PR. One bad apple spoils the batch: if any single commit fails, the whole check fails.">
+          <p class="quiz-question">3. If a PR has 5 commits and only 1 has a bad message, what happens?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The check passes — majority rules (4 out of 5 is good enough)
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The bot only checks the most recent commit, so it depends which one is bad
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The check fails — all commits must pass the rules
+            </button>
+            <button class="quiz-option" data-value="d" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The bot rewrites the bad commit and passes the check
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Quiz buttons -->
+        <div>
+          <button class="quiz-check-btn" onclick="checkQuiz('m1-quiz')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('m1-quiz')">Reset</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<!-- ============================================================
+     MODULE 2 — MEET THE CAST
+     ============================================================ -->
+<section class="module" id="module-2" style="background: var(--color-bg-warm);">
+  <div class="module-content">
+
+    <!-- ── MODULE HEADER ──────────────────────────────────────── -->
+    <header class="module-header animate-in">
+      <span class="module-number">02</span>
+      <h2 class="module-title">Meet the Cast</h2>
+      <p class="module-subtitle">Every project is a small film crew. Let's meet the people (files) on set and learn what each one does.</p>
+    </header>
+
+    <!-- ── SCREEN 1: THE FILE TREE ────────────────────────────── -->
+    <div class="screen" id="screen-2-1">
+      <h3 class="screen-heading animate-in">The File Tree</h3>
+
+      <p class="animate-in">Think of a project like a film crew. Each person has one specific job, and together they make the movie. No single person does everything.</p>
+
+      <p class="animate-in">Here is the full cast list for commitlint-bot. Every file you see below lives inside the project folder.</p>
+
+      <div class="file-tree animate-in" role="tree" aria-label="Project file structure">
+
+        <!-- src/ -->
+        <div class="ft-folder">
+          <span class="ft-name">src/</span>
+          <span class="ft-desc">All the actual code lives here</span>
+          <div class="ft-children">
+            <div class="ft-file">
+              <span class="ft-name">index.ts</span>
+              <span class="ft-desc">Front door — listens for GitHub events</span>
+            </div>
+            <div class="ft-folder">
+              <span class="ft-name">handlers/</span>
+              <span class="ft-desc">Files that respond to specific events</span>
+              <div class="ft-children">
+                <div class="ft-file">
+                  <span class="ft-name">pull-request.ts</span>
+                  <span class="ft-desc">Runs the full check when a PR is opened or updated</span>
+                </div>
+              </div>
+            </div>
+            <div class="ft-folder">
+              <span class="ft-name">services/</span>
+              <span class="ft-desc">Specialist workers that do one focused task</span>
+              <div class="ft-children">
+                <div class="ft-file">
+                  <span class="ft-name">commit-linter.ts</span>
+                  <span class="ft-desc">Checks each commit message against the rules</span>
+                </div>
+              </div>
+            </div>
+            <div class="ft-folder">
+              <span class="ft-name">utils/</span>
+              <span class="ft-desc">Helper tools shared across the project</span>
+              <div class="ft-children">
+                <div class="ft-file">
+                  <span class="ft-name">format.ts</span>
+                  <span class="ft-desc">Builds the readable report that appears on GitHub</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Config files -->
+        <div class="ft-file">
+          <span class="ft-name">app.yml</span>
+          <span class="ft-desc">ID card — tells GitHub what the bot is and what it can access</span>
+        </div>
+        <div class="ft-file">
+          <span class="ft-name">commitlint.config.js</span>
+          <span class="ft-desc">Rulebook — which commit message styles are allowed</span>
+        </div>
+        <div class="ft-file">
+          <span class="ft-name">package.json</span>
+          <span class="ft-desc">Shopping list — every library the project needs</span>
+        </div>
+        <div class="ft-file">
+          <span class="ft-name">Dockerfile</span>
+          <span class="ft-desc">Moving box — packages the app so it can run anywhere</span>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#128161;</span>
+        <div class="callout-content">
+          <p>The entire bot is only <strong>4 source files totaling under 200 lines of code</strong>. Small projects are easier to understand, modify, and hand to an AI for changes.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN 2: THE FOUR ACTORS ──────────────────────────── -->
+    <div class="screen" id="screen-2-2">
+      <h3 class="screen-heading animate-in">The Four Actors</h3>
+
+      <p class="animate-in">Each source file is written in <span class="term" data-definition="A programming language that adds type annotations to JavaScript. It catches mistakes before your code runs, like a spell-checker for code.">TypeScript</span> and plays a distinct role. Here is the cast.</p>
+
+      <div class="icon-rows stagger-children">
+
+        <!-- Actor 1: index.ts -->
+        <div class="icon-row animate-in">
+          <div class="icon-circle" style="background: var(--color-actor-1); color: white;">&#128230;</div>
+          <div>
+            <strong style="color: var(--color-actor-1);">index.ts &mdash; The Receptionist</strong>
+            <p>Sits at the front desk and listens for incoming GitHub events. When a pull request arrives, it routes the event to the right <span class="term" data-definition="A function that runs in response to a specific event, like a pull request being opened. Think of it as an 'if this happens, do that' instruction.">handler</span>. Just 9 lines.</p>
+          </div>
+        </div>
+
+        <!-- Actor 2: pull-request.ts -->
+        <div class="icon-row animate-in">
+          <div class="icon-circle" style="background: var(--color-actor-2); color: white;">&#127916;</div>
+          <div>
+            <strong style="color: var(--color-actor-2);">pull-request.ts &mdash; The Director</strong>
+            <p>Orchestrates the whole workflow: fetch the commits, send them to the Inspector for linting, then hand the results to the Writer for formatting. 70 lines.</p>
+          </div>
+        </div>
+
+        <!-- Actor 3: commit-linter.ts -->
+        <div class="icon-row animate-in">
+          <div class="icon-circle" style="background: var(--color-actor-3); color: white;">&#128270;</div>
+          <div>
+            <strong style="color: var(--color-actor-3);">commit-linter.ts &mdash; The Inspector</strong>
+            <p>A <span class="term" data-definition="A self-contained piece of code that performs one specific task and can be called by other parts of the program. Like a specialist you hire for one job.">service</span> that loads the commit-message rules and examines each commit against them. Returns pass/fail results. 53 lines.</p>
+          </div>
+        </div>
+
+        <!-- Actor 4: format.ts -->
+        <div class="icon-row animate-in">
+          <div class="icon-circle" style="background: var(--color-actor-4); color: white;">&#9997;&#65039;</div>
+          <div>
+            <strong style="color: var(--color-actor-4);">format.ts &mdash; The Writer</strong>
+            <p>A <span class="term" data-definition="A helper file that provides general-purpose functions used in multiple places. Like a toolbox anyone on the crew can borrow from.">utility</span> that takes raw lint results and crafts the nicely formatted GitHub comment and check output that developers actually read. 65 lines.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#9733;</span>
+        <div class="callout-content">
+          <span class="callout-title">Why this matters for vibe coding</span>
+          <p>This pattern &mdash; splitting responsibilities into focused roles &mdash; is one of the most important ideas in software engineering. Engineers call it <span class="term" data-definition="A design principle where each file or module handles one specific job and knows as little as possible about how the others work. Like actors on a film set who each have their own role.">&lsquo;separation of concerns.&rsquo;</span> When you ask AI to add a feature, knowing which file owns which responsibility prevents it from putting code in the wrong place.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN 3: WHAT LIVES WHERE ─────────────────────────── -->
+    <div class="screen" id="screen-2-3">
+      <h3 class="screen-heading animate-in">What Lives Where</h3>
+
+      <p class="animate-in">Beyond the source code, a project needs configuration files. These files don't contain logic &mdash; they contain settings, rules, and instructions for other tools.</p>
+
+      <div class="pattern-cards stagger-children">
+
+        <!-- app.yml -->
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1);">
+          <div class="pattern-icon" style="background: var(--color-accent-light);">&#127380;</div>
+          <div class="pattern-title">app.yml &mdash; The ID Card</div>
+          <p class="pattern-desc">A <span class="term" data-definition="A file that declares what a program is and what it needs. Like the info page in a passport &mdash; name, photo, and capabilities all in one place.">manifest</span> that tells GitHub what <span class="term" data-definition="Access rights granted to an app. Like a security badge that says which rooms you can enter. This bot needs access to checks, pull requests, and file contents.">permissions</span> the bot needs: <code>checks:write</code>, <code>pull_requests:write</code>, and <code>contents:read</code>.</p>
+        </div>
+
+        <!-- commitlint.config.js -->
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-3);">
+          <div class="pattern-icon" style="background: var(--color-accent-light);">&#128214;</div>
+          <div class="pattern-title">commitlint.config.js &mdash; The Rulebook</div>
+          <p class="pattern-desc">Defines which commit-message rules to enforce. Want to ban messages without a type prefix? Change a rule here. The Inspector reads this file every time it runs.</p>
+        </div>
+
+        <!-- package.json -->
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2);">
+          <div class="pattern-icon" style="background: var(--color-accent-light);">&#128722;</div>
+          <div class="pattern-title">package.json &mdash; The Shopping List</div>
+          <p class="pattern-desc">Lists every <span class="term" data-definition="An external library or package that your project relies on. Someone else wrote it so you don't have to. Think of it like a pre-made ingredient in a recipe.">dependency</span> the project needs &mdash; Probot, commitlint, TypeScript, and more. Running <code>npm install</code> downloads them all.</p>
+        </div>
+
+        <!-- Dockerfile -->
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-4);">
+          <div class="pattern-icon" style="background: var(--color-accent-light);">&#128230;</div>
+          <div class="pattern-title">Dockerfile &mdash; The Moving Box</div>
+          <p class="pattern-desc">Packages the app using <span class="term" data-definition="A tool that bundles an application and everything it needs into a portable container. Like packing your entire kitchen into one box that works the same in any house.">Docker</span> so it can run identically on any server. The project also includes <span class="term" data-definition="A package manager for Kubernetes that bundles deployment configuration into reusable 'charts.' Think of it as a recipe card that tells a server farm exactly how to run your app.">Helm</span> charts for Kubernetes deployment.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#128203;</span>
+        <div class="callout-content">
+          <p>A good rule of thumb: <strong>source files</strong> contain the logic (what the bot <em>does</em>), while <strong>config files</strong> contain the settings (what the bot <em>knows</em>). When you want to change behavior, edit source. When you want to change rules or settings, edit config.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN 4: QUIZ ─────────────────────────────────────── -->
+    <div class="screen" id="screen-2-4">
+      <h3 class="screen-heading animate-in">Check Your Understanding</h3>
+
+      <p class="animate-in">Time to see if you know who does what. For each scenario, pick the file you would open.</p>
+
+      <div class="quiz-container animate-in" id="quiz-module-2">
+
+        <!-- Question 1 -->
+        <div class="quiz-question-block"
+             data-correct="format-ts"
+             data-explanation-right="format.ts is the Writer &mdash; it owns all the output formatting. Change the comment template there."
+             data-explanation-wrong="The Writer (format.ts) is responsible for crafting the GitHub comment. That's where you'd change message formatting.">
+          <p class="quiz-question">You want to change the message format of the bot's GitHub comment. Which file do you edit?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="index-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>index.ts</span>
+            </button>
+            <button class="quiz-option" data-value="pull-request-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>pull-request.ts</span>
+            </button>
+            <button class="quiz-option" data-value="commit-linter-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>commit-linter.ts</span>
+            </button>
+            <button class="quiz-option" data-value="format-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>format.ts</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="quiz-question-block"
+             data-correct="index-ts"
+             data-explanation-right="index.ts is the Receptionist &mdash; it registers the event listener. If event registration is broken, the bot never hears about new PRs."
+             data-explanation-wrong="index.ts is where the bot registers to listen for GitHub events. If the bot stopped responding, that's the first place to check.">
+          <p class="quiz-question">The bot stopped responding to new pull requests entirely. Which file would you check first?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="index-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>index.ts</span>
+            </button>
+            <button class="quiz-option" data-value="format-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>format.ts</span>
+            </button>
+            <button class="quiz-option" data-value="dockerfile" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>Dockerfile</span>
+            </button>
+            <button class="quiz-option" data-value="pull-request-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>pull-request.ts</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="quiz-question-block"
+             data-correct="commitlint-config"
+             data-explanation-right="commitlint.config.js is the Rulebook. It defines which commit-message patterns are allowed or forbidden &mdash; including whether a scope is required."
+             data-explanation-wrong="The Rulebook (commitlint.config.js) defines which commit-message rules to enforce. To change what patterns are allowed, you edit the config, not the code.">
+          <p class="quiz-question">You want to allow commit messages without a scope (like <code>feat: thing</code> instead of <code>feat(scope): thing</code>). Where do you change this?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="commit-linter-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>commit-linter.ts</span>
+            </button>
+            <button class="quiz-option" data-value="commitlint-config" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>commitlint.config.js</span>
+            </button>
+            <button class="quiz-option" data-value="pull-request-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>pull-request.ts</span>
+            </button>
+            <button class="quiz-option" data-value="app-yml" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>app.yml</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Quiz buttons -->
+        <div>
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module-2')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module-2')">Reset</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<!-- ============================================================
+     MODULE 3 — THE WEBHOOK PIPELINE
+     ============================================================ -->
+<section class="module" id="module-3" style="background: var(--color-bg);">
+  <div class="module-content">
+
+    <!-- MODULE HEADER -->
+    <header class="module-header animate-in">
+      <span class="module-number">03</span>
+      <h2 class="module-title">The Webhook Pipeline</h2>
+      <p class="module-subtitle">Follow a pull request event from the moment it leaves GitHub to the moment the bot posts its verdict back.</p>
+    </header>
+
+    <!-- ── SCREEN 1: THE JOURNEY BEGINS ──────────────────────── -->
+    <div class="screen" id="m3-screen-1">
+      <h3 class="screen-heading animate-in">The Journey Begins</h3>
+
+      <p class="animate-in">Think of this like a package sorting facility. A package (the PR event) arrives at the loading dock (Probot), gets routed to the right inspector (handler), each item (commit) gets quality-checked (linter), a report gets written (formatter), and the results get shipped back (GitHub <span class="term" data-definition="An Application Programming Interface — a set of rules that lets two programs talk to each other over the internet.">API</span>).</p>
+
+      <p class="animate-in">Click through the animation below to watch a <span class="term" data-definition="A webhook is an automatic message sent from one app to another when something happens. GitHub sends a webhook to your server every time a pull request is opened or updated.">webhook</span> travel through the entire pipeline. Notice how the handler uses <span class="term" data-definition="Paginate means to fetch results in pages rather than all at once. The GitHub API returns at most 100 items per request, so the bot keeps asking for the next page until it has everything.">paginate</span> to fetch commits &mdash; because <span class="term" data-definition="Pagination is a technique for retrieving large lists in small chunks (pages). Instead of downloading 500 commits in one request, you get 100 at a time.">pagination</span> keeps things fast even on giant PRs.</p>
+
+      <div class="flow-animation animate-in" data-steps='[
+        {"highlight":"flow-actor-1","label":"Developer opens a pull request on GitHub"},
+        {"highlight":"flow-actor-1","label":"GitHub fires a webhook to your server","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-2","label":"Probot receives the event and calls the handler","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-3","label":"Handler fetches all commits from the GitHub API","packet":true,"from":"actor-3","to":"actor-1"},
+        {"highlight":"flow-actor-4","label":"Each commit message is checked against the rules","packet":true,"from":"actor-3","to":"actor-4"},
+        {"highlight":"flow-actor-5","label":"Results are formatted into a readable comment","packet":true,"from":"actor-4","to":"actor-5"},
+        {"highlight":"flow-actor-1","label":"Check run + comment posted back to the PR","packet":true,"from":"actor-5","to":"actor-1"}
+      ]'>
+
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1">
+            <div class="flow-actor-icon" style="border-color: var(--color-actor-1); color: var(--color-actor-1);">GH</div>
+            <span>GitHub</span>
+          </div>
+          <div class="flow-actor" id="flow-actor-2">
+            <div class="flow-actor-icon" style="border-color: var(--color-actor-2); color: var(--color-actor-2);">PB</div>
+            <span>Probot</span>
+          </div>
+          <div class="flow-actor" id="flow-actor-3">
+            <div class="flow-actor-icon" style="border-color: var(--color-actor-3); color: var(--color-actor-3);">HD</div>
+            <span>Handler</span>
+          </div>
+          <div class="flow-actor" id="flow-actor-4">
+            <div class="flow-actor-icon" style="border-color: var(--color-actor-4); color: var(--color-actor-4);">LN</div>
+            <span>Linter</span>
+          </div>
+          <div class="flow-actor" id="flow-actor-5">
+            <div class="flow-actor-icon" style="border-color: var(--color-actor-5); color: var(--color-actor-5);">FM</div>
+            <span>Formatter</span>
+          </div>
+        </div>
+
+        <div class="flow-packet"></div>
+        <div class="flow-step-label">Click &quot;Next Step&quot; to begin</div>
+
+        <div class="flow-controls">
+          <button class="btn btn-primary flow-next-btn">Next Step</button>
+          <button class="btn flow-reset-btn">Reset</button>
+          <span class="flow-progress">Step 0 / 7</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN 2: GROUP CHAT ──────────────────────────────── -->
+    <div class="screen" id="m3-screen-2">
+      <h3 class="screen-heading animate-in">Group Chat</h3>
+
+      <p class="animate-in">Now watch the same pipeline play out as a conversation. A developer just opened PR #42 with three commits &mdash; two good ones and one bad one. See how the components coordinate.</p>
+
+      <div class="chat-window animate-in" id="chat-module3">
+        <div class="chat-messages">
+
+          <div class="chat-message" data-msg="1" data-sender="GitHub" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1);">G</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1);">GitHub</span>
+              <p>Hey Probot, someone just opened PR #42 on test-repo.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="2" data-sender="Probot" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2);">P</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2);">Probot</span>
+              <p>Got it! Routing to the pull request handler.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="3" data-sender="Handler" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-3);">H</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-3);">Handler</span>
+              <p>Let me grab all the commits on this PR... Found 3 commits.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="4" data-sender="Handler" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-3);">H</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-3);">Handler</span>
+              <p>Linter, can you check these commit messages for me?</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="5" data-sender="Linter" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-4);">L</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-4);">Linter</span>
+              <p>Checking... &ldquo;feat: add login&rdquo; looks good. &ldquo;fix: typo&rdquo; looks good. But &ldquo;updated stuff&rdquo; has no type prefix!</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="6" data-sender="Linter" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-4);">L</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-4);">Linter</span>
+              <p>Result: 2 valid, 1 invalid. Overall: FAIL.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="7" data-sender="Handler" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-3);">H</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-3);">Handler</span>
+              <p>Formatter, write up a comment with the violations.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="8" data-sender="Formatter" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-5);">F</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-5);">Formatter</span>
+              <p>Done! Posting the check run (failure) and comment to PR #42.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="chat-typing" style="display:none">
+          <div class="chat-avatar" id="chat-module3-typing-avatar" style="background: var(--color-actor-1); width:28px; height:28px; font-size: var(--text-xs);">G</div>
+          <div class="chat-typing-dots">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+
+        <div class="chat-controls">
+          <button class="btn btn-primary chat-next-btn">Next Message</button>
+          <button class="btn chat-all-btn">Play All</button>
+          <button class="btn chat-reset-btn">Reset</button>
+          <span class="chat-progress">0 / 8 messages</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN 3: THE SMART COMMENT UPDATE ────────────────── -->
+    <div class="screen" id="m3-screen-3">
+      <h3 class="screen-heading animate-in">The Smart Comment Update</h3>
+
+      <p class="animate-in">Every time commits change on a PR, the bot runs again. But you never see ten bot comments piling up &mdash; only one, which keeps updating itself. How?</p>
+
+      <p class="animate-in">The trick is a hidden <span class="term" data-definition="A marker is an invisible tag hidden inside content that only code can see. It acts like a secret bookmark so software can find its own previous work.">marker</span>. The bot hides an invisible HTML comment in every message it posts. When it runs again, it searches for that marker to find its old comment and update it &mdash; instead of flooding the PR with duplicates.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">TypeScript</span>
+<code><span class="code-line"><span class="code-keyword">const</span> <span class="code-property">BOT_MARKER</span> = <span class="code-string">'&lt;!-- commitlint-bot --&gt;'</span>;</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line"><span class="code-keyword">const</span> <span class="code-property">existing</span> = comments.<span class="code-function">find</span>(</span>
+<span class="code-line">  (<span class="code-property">c</span>) =&gt;</span>
+<span class="code-line">    c.body?.<span class="code-function">includes</span>(<span class="code-property">BOT_MARKER</span>) &amp;&amp;</span>
+<span class="code-line">    c.performed_via_github_app?.id ===</span>
+<span class="code-line">      <span class="code-function">Number</span>(process.env.<span class="code-property">APP_ID</span>)</span>
+<span class="code-line">);</span></code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Create an invisible bookmark string: <code>&lt;!-- commitlint-bot --&gt;</code>.</div>
+            <div class="tl">&nbsp;</div>
+            <div class="tl">Look through every comment on this PR...</div>
+            <div class="tl">...and try to find one where...</div>
+            <div class="tl">...the comment body contains our invisible bookmark, AND...</div>
+            <div class="tl">...the comment was posted by our own GitHub App</div>
+            <div class="tl">(identified by the <span class="term" data-definition="An environment variable is a value stored outside your code, in the server&apos;s configuration. It keeps secrets like API keys out of the source code.">environment variable</span> APP_ID).</div>
+            <div class="tl">If found, we have a reference to our old comment.</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="animate-in">Think of it like a post-it note the bot leaves for itself. The <code>&lt;!-- ... --&gt;</code> syntax is an HTML comment &mdash; completely invisible to anyone reading the PR, but the bot can still find it with a simple text search.</p>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#x1f4a1;</span>
+        <div class="callout-content">
+          <span class="callout-title">Pattern Spotlight: Update-or-Create</span>
+          <p>This <span class="term" data-definition="An upsert is an operation that updates an existing record if one is found, or creates (inserts) a new one if not. It combines &ldquo;update&rdquo; and &ldquo;insert&rdquo; into a single smart action.">upsert</span> pattern is everywhere in software &mdash; from browser local storage to database operations. When you tell AI to &ldquo;post a status update,&rdquo; always ask: should it create a new one or update the existing one? The answer usually determines whether your app floods users with noise.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN 4: CODE TRANSLATION — CHECK RUN ────────────── -->
+    <div class="screen" id="m3-screen-4">
+      <h3 class="screen-heading animate-in">Creating the Check Run</h3>
+
+      <p class="animate-in">After linting every commit, the handler creates a <span class="term" data-definition="A Check Run is a pass/fail badge that GitHub displays directly on a pull request. It tells reviewers at a glance whether automated checks passed or failed.">Check Run</span> &mdash; that green checkmark or red X you see on every pull request. Here is the exact code that does it.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">TypeScript</span>
+<code><span class="code-line"><span class="code-keyword">await</span> <span class="code-property">context</span>.octokit.rest.checks.<span class="code-function">create</span>({</span>
+<span class="code-line">  ...<span class="code-property">repo</span>,</span>
+<span class="code-line">  name: <span class="code-property">CHECK_NAME</span>,</span>
+<span class="code-line">  head_sha: pr.head.<span class="code-property">sha</span>,</span>
+<span class="code-line">  status: <span class="code-string">'completed'</span>,</span>
+<span class="code-line">  conclusion: summary.allValid</span>
+<span class="code-line">    ? <span class="code-string">'success'</span></span>
+<span class="code-line">    : <span class="code-string">'failure'</span>,</span>
+<span class="code-line">  output: {</span>
+<span class="code-line">    title: checkOutput.<span class="code-property">title</span>,</span>
+<span class="code-line">    summary: checkOutput.<span class="code-property">summary</span>,</span>
+<span class="code-line">  },</span>
+<span class="code-line">});</span></code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Tell the GitHub <span class="term" data-definition="An Application Programming Interface — a set of rules that lets two programs talk to each other over the internet.">API</span> to create a new check run...</div>
+            <div class="tl">...on this repository...</div>
+            <div class="tl">...with the bot&apos;s display name...</div>
+            <div class="tl">...attached to this specific commit (<span class="term" data-definition="A SHA is a unique fingerprint for a commit — a long string of letters and numbers that identifies exactly one version of the code.">SHA</span>)...</div>
+            <div class="tl">...mark it as finished...</div>
+            <div class="tl">...if every commit was valid, the conclusion is &ldquo;success&rdquo; (green check);</div>
+            <div class="tl">...otherwise, the conclusion is &ldquo;failure&rdquo; (red X).</div>
+            <div class="tl">...and blank line...</div>
+            <div class="tl">Attach a human-readable title...</div>
+            <div class="tl">...and a detailed summary of what passed and what failed.</div>
+            <div class="tl">&nbsp;</div>
+            <div class="tl">Send it off!</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="animate-in">The key decision is on the <code>conclusion</code> line. The ternary expression <code>summary.allValid ? 'success' : 'failure'</code> is a one-line if/else: &ldquo;Are all commits valid? If yes, success. If no, failure.&rdquo;</p>
+
+      <p class="animate-in">The <span class="term" data-definition="The payload is the data that arrives with a webhook. For a pull request event, it includes the PR number, the branch name, the author, and more.">payload</span> gives us <code>pr.head.sha</code> &mdash; the latest commit&apos;s fingerprint &mdash; so GitHub knows exactly which commit to attach the badge to. The <span class="term" data-definition="In Probot, context is the object that carries everything about the current event: the payload data, the authenticated API client (octokit), and helper methods.">context</span> object provides the authenticated API client that actually sends the request.</p>
+    </div>
+
+    <!-- ── SCREEN 5: QUIZ ────────────────────────────────────── -->
+    <div class="screen" id="m3-screen-5">
+      <h3 class="screen-heading animate-in">Check Your Understanding</h3>
+
+      <p class="animate-in">Three real scenarios. Think through each one before picking an answer.</p>
+
+      <div class="quiz-container animate-in" id="quiz-module3">
+
+        <!-- Q1 -->
+        <div class="quiz-question-block"
+             data-correct="a"
+             data-explanation-right="The bot searches for its hidden marker in existing comments, finds the one it left on the first push, and updates that comment with the new results."
+             data-explanation-wrong="The bot does not create a new comment. It uses the hidden HTML marker to find its previous comment and updates it in place.">
+          <p class="quiz-question">A developer pushes 3 new commits to an existing PR. The bot already left a comment on the first push. What happens?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The bot updates the existing comment instead of creating a new one
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The bot deletes the old comment and posts a brand new one
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The bot posts a second comment underneath the first one
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-question-block"
+             data-correct="b"
+             data-explanation-right="The BOT_MARKER is the invisible HTML comment that the bot embeds in every message it posts. If it is missing or changed, the bot cannot find its old comment and will keep creating new ones."
+             data-explanation-wrong="The BOT_MARKER &mdash; the hidden HTML comment &lt;!-- commitlint-bot --&gt; &mdash; is how the bot identifies its own previous comments. If something is wrong with it, duplicates appear.">
+          <p class="quiz-question">You notice the bot is posting duplicate comments on every push. What would you check first?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The linter rules file for syntax errors
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The BOT_MARKER &mdash; the hidden HTML comment that helps the bot find its old comments
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The GitHub webhook secret token
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-question-block"
+             data-correct="a"
+             data-explanation-right="The handler uses summary.allValid ? &apos;success&apos; : &apos;failure&apos; to decide the check run conclusion. If any commit is invalid, allValid is false and the conclusion is &apos;failure&apos;."
+             data-explanation-wrong="The decision lives in the handler code, specifically in the line: conclusion: summary.allValid ? &apos;success&apos; : &apos;failure&apos;. The linter determines validity, but the handler translates that into the check run conclusion.">
+          <p class="quiz-question">The bot creates a check run with conclusion &ldquo;failure.&rdquo; Where in the code is this decision made?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The handler &mdash; it uses <code>summary.allValid ? 'success' : 'failure'</code>
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The formatter &mdash; it writes the failure message
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              GitHub itself &mdash; it decides based on the commit messages
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div style="margin-top: var(--space-6);">
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">Try Again</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<section class="module" id="module-4" style="background: var(--color-bg-warm);">
+  <div class="module-content">
+
+    <!-- ═══════════════════════════════════════════════════════════
+         MODULE HEADER
+         ═══════════════════════════════════════════════════════════ -->
+    <header class="module-header animate-in">
+      <span class="module-number">04</span>
+      <h2 class="module-title">The Rulebook</h2>
+      <p class="module-subtitle">How the bot reads your commit messages, checks them against the rules, and tells you what went wrong.</p>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SCREEN 1 — How the Inspector Works
+         ═══════════════════════════════════════════════════════════ -->
+    <div class="screen" id="m4-screen-1">
+      <h3 class="screen-heading animate-in">How the Inspector Works</h3>
+
+      <p class="animate-in">Think of a spell-checker, but for commit messages instead of essays. The <span class="term" data-definition="A linter is a tool that checks text or code against a set of formatting rules, flagging anything that doesn't match.">linter</span> never reads your code. It only reads the <strong>first line</strong> of each commit message and checks whether it follows the conventional format.</p>
+
+      <p class="animate-in">Here is the core loop that does all the checking:</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">TypeScript</span>
+<code><span class="code-keyword">for</span> (<span class="code-keyword">const</span> commit <span class="code-keyword">of</span> commits) {
+  <span class="code-keyword">const</span> subject <span class="code-operator">=</span> commit.message.<span class="code-function">split</span>(<span class="code-string">'\n'</span>)[<span class="code-number">0</span>];
+  <span class="code-keyword">const</span> outcome <span class="code-operator">=</span> <span class="code-keyword">await</span> <span class="code-function">lint</span>(subject, rules);
+  results.<span class="code-function">push</span>({
+    sha: commit.sha,
+    message: subject,
+    valid: outcome.valid,
+    errors: outcome.errors.<span class="code-function">map</span>(
+      (e) <span class="code-operator">=></span> <span class="code-string">`${e.name}: ${e.message}`</span>
+    ),
+    warnings: outcome.warnings.<span class="code-function">map</span>(
+      (w) <span class="code-operator">=></span> <span class="code-string">`${w.name}: ${w.message}`</span>
+    ),
+  });
+}</code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl"><strong>Go through each commit, one at a time.</strong></div>
+            <div class="tl">Grab only the first line of the message (everything before the first line break).</div>
+            <div class="tl">Run that first line through the rule checker and wait for the result.</div>
+            <div class="tl">Save the result into our list, including:</div>
+            <div class="tl">&bull; The commit's unique ID (<code>sha</code>)</div>
+            <div class="tl">&bull; The first-line text we checked</div>
+            <div class="tl">&bull; Whether it passed (<code>valid</code>)</div>
+            <div class="tl">&bull; Any errors, converted into readable strings using the <span class="term" data-definition="The map function transforms every item in a list using the same rule. Give it a list of 5 items and a transformation rule, and you get back a new list of 5 transformed items.">map function</span></div>
+            <div class="tl">&bull; Any warnings, also converted into readable strings</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#128270;</span>
+        <div class="callout-content">
+          <span class="callout-title">Why only the first line?</span>
+          <p>The <span class="term" data-definition="A for loop repeats a block of code once for each item in a collection. It is the workhorse of programming — any time you need to 'do this for every item,' you use a loop.">for loop</span> calls <code>commit.message.split('\n')[0]</code>. That splits the message at every line break and grabs item zero (the first one). Conventional Commits only cares about that first line's format.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SCREEN 2 — The Rules Cache
+         ═══════════════════════════════════════════════════════════ -->
+    <div class="screen" id="m4-screen-2">
+      <h3 class="screen-heading animate-in">The Rules Cache</h3>
+
+      <p class="animate-in">Before the bot can check anything, it needs the rulebook itself. Loading rules from a config file takes time, so the bot uses a clever shortcut: it loads them <strong>once</strong> and remembers the answer.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">TypeScript</span>
+<code><span class="code-keyword">let</span> rulesCache: <span class="code-property">QualifiedRules</span> <span class="code-operator">|</span> <span class="code-keyword">null</span> <span class="code-operator">=</span> <span class="code-keyword">null</span>;
+
+<span class="code-keyword">async function</span> <span class="code-function">getRules</span>(): <span class="code-property">Promise</span>&lt;<span class="code-property">QualifiedRules</span>&gt; {
+  <span class="code-keyword">if</span> (rulesCache) <span class="code-keyword">return</span> rulesCache;
+  <span class="code-keyword">const</span> config <span class="code-operator">=</span> <span class="code-keyword">await</span> <span class="code-function">load</span>({
+    extends: [<span class="code-string">'@commitlint/config-conventional'</span>]
+  });
+  rulesCache <span class="code-operator">=</span> config.rules;
+  <span class="code-keyword">return</span> rulesCache;
+}</code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Create an empty shelf labeled "rulesCache." It starts with nothing on it.</div>
+            <div class="tl">When someone asks for the rules:</div>
+            <div class="tl"><strong>First, check the shelf.</strong> If the rules are already there, hand them over immediately.</div>
+            <div class="tl">If the shelf is empty, go load the standard rulebook from the config file (this is the slow part).</div>
+            <div class="tl">Put the rules on the shelf so we never have to load them again.</div>
+            <div class="tl">Hand over the rules.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#9889;</span>
+        <div class="callout-content">
+          <span class="callout-title">Why caching matters</span>
+          <p><span class="term" data-definition="Caching means storing a result you already computed so you can reuse it instantly instead of recalculating. Your browser caches web pages, your phone caches photos, and this bot caches its rules.">Caching</span> &mdash; storing something you already computed so you don't have to compute it again &mdash; is one of the most powerful patterns in software. It shows up everywhere: your browser caches web pages, your phone caches photos, and this bot caches its rules. When telling AI to build something, asking "should we cache this?" is one of the highest-value questions you can ask.</p>
+        </div>
+      </div>
+
+      <p class="animate-in">Notice the <span class="term" data-definition="A TypeScript type is a label that tells the computer what shape of data to expect — like saying 'this box only holds numbers' or 'this shelf only holds QualifiedRules.'">TypeScript type</span> annotations: <code>QualifiedRules | null</code> means the shelf can hold either the rules <em>or</em> nothing. The <span class="term" data-definition="async/await is a way to write code that waits for slow operations (like loading a file from disk or calling an API) without freezing the rest of the program. 'async' marks a function as potentially slow; 'await' means 'pause here until this finishes.'">async/await</span> keywords tell the program to pause while the file loads, rather than freezing everything.</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SCREEN 3 — The Config File
+         ═══════════════════════════════════════════════════════════ -->
+    <div class="screen" id="m4-screen-3">
+      <h3 class="screen-heading animate-in">The Config File</h3>
+
+      <p class="animate-in">The rulebook itself lives in a tiny file at the project root. This is the entire thing:</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">JavaScript</span>
+<code><span class="code-property">module.exports</span> <span class="code-operator">=</span> {
+  extends: [<span class="code-string">'@commitlint/config-conventional'</span>],
+  ignores: [
+    (message) <span class="code-operator">=></span>
+      <span class="code-operator">/</span><span class="code-string">^Merge\s</span><span class="code-operator">/</span>.<span class="code-function">test</span>(message)
+  ],
+};</code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl"><span class="term" data-definition="module.exports is how a JavaScript file shares its contents with other files. Think of it as putting something in the outbox so other parts of the program can pick it up.">module.exports</span> = make these settings available to any file that asks for them.</div>
+            <div class="tl"><span class="term" data-definition="'extends' means 'start with all the rules from this other config and build on top of them.' It is like saying 'follow the standard rulebook, then I will add my own tweaks.'">extends</span>: Start with the standard Conventional Commits rulebook. Don't reinvent the wheel.</div>
+            <div class="tl"><strong>ignores:</strong> Create an exception. If a message starts with "Merge&nbsp;" followed by a space, skip it entirely.</div>
+            <div class="tl">Why? Because Git auto-generates merge commit messages (like <code>Merge branch 'main'</code>), and those don't follow the conventional format. This <span class="term" data-definition="A regex (regular expression) is a mini-language for describing text patterns. /^Merge\\s/ means 'starts with the word Merge followed by a space.' Regexes are used everywhere for searching and validating text.">regex</span> <code>/^Merge\s/</code> catches them.</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="animate-in">The <code>config-conventional</code> rulebook recognizes these commit types:</p>
+
+      <div class="badge-list stagger-children animate-in">
+        <div class="badge-item animate-in" style="--stagger-index:0">
+          <span class="badge-code">feat</span>
+          <span class="badge-desc">A new feature for users</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:1">
+          <span class="badge-code">fix</span>
+          <span class="badge-desc">A bug fix</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:2">
+          <span class="badge-code">chore</span>
+          <span class="badge-desc">Maintenance tasks (deps, configs)</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:3">
+          <span class="badge-code">docs</span>
+          <span class="badge-desc">Documentation-only changes</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:4">
+          <span class="badge-code">style</span>
+          <span class="badge-desc">Formatting, whitespace (not CSS)</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:5">
+          <span class="badge-code">refactor</span>
+          <span class="badge-desc">Restructuring code without changing behavior</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:6">
+          <span class="badge-code">test</span>
+          <span class="badge-desc">Adding or updating tests</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:7">
+          <span class="badge-code">perf</span>
+          <span class="badge-desc">Performance improvements</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:8">
+          <span class="badge-code">ci</span>
+          <span class="badge-desc">Changes to CI/CD pipelines</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:9">
+          <span class="badge-code">build</span>
+          <span class="badge-desc">Changes to the build system or dependencies</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:10">
+          <span class="badge-code">revert</span>
+          <span class="badge-desc">Undoing a previous commit</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SCREEN 4 — The Formatted Output
+         ═══════════════════════════════════════════════════════════ -->
+    <div class="screen" id="m4-screen-4">
+      <h3 class="screen-heading animate-in">The Formatted Output</h3>
+
+      <p class="animate-in">Once the <span class="term" data-definition="A linter is a tool that checks text or code against a set of formatting rules, flagging anything that doesn't match.">linter</span> finishes, the bot needs to tell you what went wrong. The <code>formatComment</code> function builds a <span class="term" data-definition="Markdown is a lightweight text formatting language. Surrounding text with ** makes it bold, # makes a heading, and - makes a bullet point. GitHub renders Markdown into styled HTML automatically.">Markdown</span> comment that GitHub renders directly on your pull request.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">TypeScript</span>
+<code><span class="code-keyword">for</span> (<span class="code-keyword">const</span> r <span class="code-keyword">of</span> summary.results) {
+  <span class="code-keyword">if</span> (r.valid) <span class="code-keyword">continue</span>;
+  lines.<span class="code-function">push</span>(
+    <span class="code-string">`### \`${r.sha.substring(0, 7)}\` ${r.message}`</span>
+  );
+  <span class="code-keyword">if</span> (r.errors.length <span class="code-operator">></span> <span class="code-number">0</span>) {
+    lines.<span class="code-function">push</span>(<span class="code-string">'**Errors:**'</span>);
+    <span class="code-keyword">for</span> (<span class="code-keyword">const</span> e <span class="code-keyword">of</span> r.errors)
+      lines.<span class="code-function">push</span>(<span class="code-string">`- ${e}`</span>);
+  }
+  <span class="code-keyword">if</span> (r.warnings.length <span class="code-operator">></span> <span class="code-number">0</span>) {
+    lines.<span class="code-function">push</span>(<span class="code-string">'**Warnings:**'</span>);
+    <span class="code-keyword">for</span> (<span class="code-keyword">const</span> w <span class="code-keyword">of</span> r.warnings)
+      lines.<span class="code-function">push</span>(<span class="code-string">`- ${w}`</span>);
+  }
+}</code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Go through every result from the linter.</div>
+            <div class="tl">If this commit passed, <strong>skip it</strong> &mdash; only show the failures.</div>
+            <div class="tl">For each failure, add a heading with the first 7 characters of the commit ID and the message. The <span class="term" data-definition="A template literal is a string wrapped in backticks (`) instead of quotes. It lets you embed variables directly inside the text using ${variable}, so you don't have to glue strings together manually.">template literal</span> <code>`...${r.sha}...`</code> drops the values right into the text.</div>
+            <div class="tl">If there are errors, list them as bullet points.</div>
+            <div class="tl">If there are warnings, list those too.</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="animate-in">Here is what the output actually looks like when GitHub renders it on a pull request:</p>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#128172;</span>
+        <div class="callout-content">
+          <span class="callout-title">Rendered GitHub Comment</span>
+          <div style="font-family: var(--font-body); font-size: var(--text-sm); line-height: var(--leading-loose);">
+            <p style="font-size: var(--text-lg); font-weight: 700; color: var(--color-error); margin-bottom: var(--space-3);">&#10060; Conventional Commit Violations</p>
+            <p style="color: var(--color-text-secondary); margin-bottom: var(--space-4);">The following commits do not follow the <span style="color: var(--color-accent); text-decoration: underline;">Conventional Commits</span> specification:</p>
+            <div style="background: var(--color-surface); border-radius: var(--radius-sm); padding: var(--space-4); margin-bottom: var(--space-3); border: 1px solid var(--color-border-light);">
+              <p style="font-weight: 700; margin-bottom: var(--space-2);"><code style="font-family: var(--font-mono); background: var(--color-bg-code); color: #CDD6F4; padding: 2px 6px; border-radius: 4px; font-size: var(--text-xs);">a1b2c3d</code> fixed the login bug</p>
+              <p style="font-weight: 700; color: var(--color-error); margin-bottom: var(--space-1);">Errors:</p>
+              <p style="color: var(--color-text-secondary); margin: 0;">&bull; type-enum: type must be one of [feat, fix, chore, ...]</p>
+            </div>
+            <hr style="border: none; border-top: 1px solid var(--color-border-light); margin: var(--space-4) 0;">
+            <p style="color: var(--color-text-muted); font-style: italic; margin: 0;"><em>Expected format:</em> <code style="font-family: var(--font-mono); background: var(--color-bg-code); color: #CDD6F4; padding: 2px 6px; border-radius: 4px; font-size: var(--text-xs);">type(scope): description</code></p>
+          </div>
+        </div>
+      </div>
+
+      <p class="animate-in">Notice the <span class="term" data-definition="An interface in TypeScript is a blueprint that describes the shape of an object — what properties it has and what types those properties are. It is like a form template: it doesn't fill in the data, it just defines what fields exist.">interface</span> design: the bot builds a single <span class="term" data-definition="An array is an ordered list of items. Think of it like a numbered shopping list. In code, arrays are written with square brackets: [item1, item2, item3].">array</span> of text lines, then joins them all at the end. Each line is a piece of Markdown that GitHub knows how to render as headings, bold text, and bullet points.</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SCREEN 5 — Quiz
+         ═══════════════════════════════════════════════════════════ -->
+    <div class="screen" id="m4-screen-5">
+      <h3 class="screen-heading animate-in">Check Your Understanding</h3>
+
+      <div class="quiz-container animate-in" id="m4-quiz">
+
+        <!-- Q1 -->
+        <div class="quiz-question-block"
+             data-correct="a"
+             data-explanation-right="The linter calls <code>commit.message.split('\\n')[0]</code>, which grabs only the first line. Everything after the first line break is ignored."
+             data-explanation-wrong="The linter calls <code>commit.message.split('\\n')[0]</code>, which grabs only the first line &mdash; <code>feat(auth): add OAuth login</code>. The body text about Google and GitHub providers is never checked.">
+          <p class="quiz-question">A commit message is: <code>feat(auth): add OAuth login\n\nThis adds Google and GitHub OAuth providers</code>. What part does the linter actually check?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Only the first line: <code>feat(auth): add OAuth login</code>
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The entire message, including the body paragraph
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Only the type and scope: <code>feat(auth)</code>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-question-block"
+             data-correct="b"
+             data-explanation-right="Without the cache, every single PR would trigger a full disk read and config parse. At 100 PRs/hour, that is 100 redundant file loads instead of one. The cache makes all subsequent calls instant."
+             data-explanation-wrong="Without the cache, <code>getRules()</code> would call <code>load()</code> every time &mdash; loading and parsing the config file from disk 100 times per hour instead of once. All that repeated work wastes time and server resources.">
+          <p class="quiz-question">The bot processes 100 PRs per hour. The rules are loaded from disk each time. What would happen without the cache?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Nothing would change &mdash; loading files is always instant
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              It would load and parse the config file from disk 100 times instead of once &mdash; wasting time and resources
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The bot would crash after the first load
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-question-block"
+             data-correct="c"
+             data-explanation-right="The config file is where you customize the rules. You would add a <code>rules</code> property with a <code>type-enum</code> override that includes your new type alongside the existing ones."
+             data-explanation-wrong="The answer is <code>commitlint.config.js</code>. That is the config file where you <code>extends</code> the base rules and can override them. You would add a <code>rules</code> section with a <code>type-enum</code> override that adds 'experiment' to the allowed list.">
+          <p class="quiz-question">You want to add a new allowed commit type called <code>experiment</code>. Where do you make this change?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Inside <code>src/services/commit-linter.ts</code>, in the <code>lintCommits</code> function
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Inside <code>src/utils/format.ts</code>, in the <code>formatComment</code> function
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              In <code>commitlint.config.js</code> &mdash; add a rule override for <code>type-enum</code>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div style="display: flex; gap: var(--space-3); margin-top: var(--space-6);">
+          <button class="quiz-check-btn" onclick="checkQuiz('m4-quiz')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('m4-quiz')">Reset</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<!-- ============================================================
+     MODULE 5 — SHIP IT
+     background: var(--color-bg) (even module)
+     ============================================================ -->
+<section class="module" id="module-5" style="background: var(--color-bg);">
+  <div class="module-content">
+
+    <!-- MODULE HEADER -->
+    <header class="module-header animate-in">
+      <span class="module-number">05</span>
+      <h2 class="module-title">Ship It</h2>
+      <p class="module-subtitle">From source code on your laptop to a running app in the cloud &mdash; packaging, security, and scaling.</p>
+    </header>
+
+    <!-- ============================================================
+         SCREEN 1 — THE TWO-STAGE BUILD
+         ============================================================ -->
+    <div class="screen" id="screen-5-1">
+      <h3 class="screen-heading animate-in">The Two-Stage Build</h3>
+
+      <p class="animate-in">Building this <span class="term" data-definition="A Docker image is a read-only template containing everything needed to run an application &mdash; code, runtime, libraries, and settings. Think of it as a snapshot of a fully configured computer.">Docker image</span> is like packing for a trip using two suitcases. The first suitcase (the <span class="term" data-definition="A multi-stage build is a Docker technique that uses multiple FROM statements. Each stage can copy artifacts from a previous stage, letting you discard build tools and keep only what the app needs to run.">multi-stage build</span>&rsquo;s &ldquo;builder&rdquo; stage) contains everything you need to prepare &mdash; your tools, your TypeScript source code, and the compiler.</p>
+
+      <p class="animate-in">You unpack it, compile the code, and get the final JavaScript. Then you pack a <strong>second, smaller suitcase</strong> with only the essentials for the trip &mdash; the compiled code, production dependencies, and nothing else. The first suitcase stays home.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">Dockerfile</span>
+<code><span class="code-line"><span class="code-keyword">FROM</span> <span class="code-string">node:20-alpine</span> <span class="code-keyword">AS</span> <span class="code-function">builder</span></span>
+<span class="code-line"><span class="code-keyword">WORKDIR</span> <span class="code-string">/app</span></span>
+<span class="code-line"><span class="code-keyword">COPY</span> <span class="code-string">package.json</span> <span class="code-string">package-lock.json</span> <span class="code-string">./</span></span>
+<span class="code-line"><span class="code-keyword">RUN</span> <span class="code-function">npm ci</span></span>
+<span class="code-line"><span class="code-keyword">COPY</span> <span class="code-string">tsconfig.json</span> <span class="code-string">commitlint.config.js</span> <span class="code-string">./</span></span>
+<span class="code-line"><span class="code-keyword">COPY</span> <span class="code-string">src/</span> <span class="code-string">src/</span></span>
+<span class="code-line"><span class="code-keyword">RUN</span> <span class="code-function">npm run build</span></span></code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Start with a lightweight Linux + Node.js 20 base. Name this stage &ldquo;builder&rdquo;.</div>
+            <div class="tl">Create a folder called <code>/app</code> and move into it.</div>
+            <div class="tl">Copy the dependency manifests first (so Docker can cache this layer).</div>
+            <div class="tl">Install every dependency listed &mdash; exact versions only.</div>
+            <div class="tl">Copy the TypeScript config and commitlint rules.</div>
+            <div class="tl">Copy the TypeScript source code into the stage.</div>
+            <div class="tl">Compile TypeScript to JavaScript. The output lands in <code>dist/</code>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#x1F4E6;</span>
+        <div class="callout-content">
+          <span class="callout-title">Why two stages?</span>
+          <p>The TypeScript compiler, dev dependencies, and source files are only needed during the build. Leaving them out of the final <span class="term" data-definition="A container is a lightweight, isolated process that runs from an image. It shares the host OS kernel but has its own filesystem, network, and process space &mdash; like a mini virtual machine, but much faster.">container</span> makes it smaller, faster to deploy, and harder to attack.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 2 — SECURITY BY DEFAULT
+         ============================================================ -->
+    <div class="screen" id="screen-5-2">
+      <h3 class="screen-heading animate-in">Security by Default</h3>
+
+      <p class="animate-in">The second stage is the suitcase that actually goes on the trip. It starts fresh &mdash; no compiler, no dev tools &mdash; and layers on only what the app needs to run.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">Dockerfile (stage 2)</span>
+<code><span class="code-line"><span class="code-keyword">FROM</span> <span class="code-string">node:20-alpine</span></span>
+<span class="code-line"><span class="code-keyword">RUN</span> <span class="code-function">addgroup</span> <span class="code-string">-S appgroup</span> && <span class="code-function">adduser</span> <span class="code-string">-S appuser -G appgroup</span></span>
+<span class="code-line"><span class="code-keyword">WORKDIR</span> <span class="code-string">/app</span></span>
+<span class="code-line"><span class="code-keyword">COPY</span> <span class="code-string">package.json</span> <span class="code-string">package-lock.json</span> <span class="code-string">./</span></span>
+<span class="code-line"><span class="code-keyword">RUN</span> <span class="code-function">npm ci</span> <span class="code-property">--omit=dev</span> && <span class="code-function">npm cache clean</span> <span class="code-property">--force</span></span>
+<span class="code-line"><span class="code-keyword">COPY</span> <span class="code-property">--from=builder</span> <span class="code-string">/app/dist/</span> <span class="code-string">dist/</span></span>
+<span class="code-line"><span class="code-keyword">COPY</span> <span class="code-string">commitlint.config.js</span> <span class="code-string">./</span></span>
+<span class="code-line"><span class="code-keyword">USER</span> <span class="code-string">appuser</span></span>
+<span class="code-line"><span class="code-keyword">EXPOSE</span> <span class="code-number">3000</span></span></code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Start a brand-new, clean <span class="term" data-definition="Alpine Linux is a minimal Linux distribution that weighs only ~5 MB. Docker images based on Alpine are much smaller than those based on Ubuntu or Debian, reducing download time and attack surface.">Alpine Linux</span> base (no builder baggage).</div>
+            <div class="tl">Create a <span class="term" data-definition="A non-root user is any user account that does not have administrator (root) privileges. Running apps as non-root limits the damage an attacker can do if they break in.">non-root user</span> called &ldquo;appuser&rdquo; in a group called &ldquo;appgroup&rdquo;.</div>
+            <div class="tl">Set up the working directory again.</div>
+            <div class="tl">Copy dependency manifests into the new stage.</div>
+            <div class="tl">Install <em>only</em> production dependencies, then delete the npm cache.</div>
+            <div class="tl">Grab the compiled JavaScript from the builder stage &mdash; the only thing we keep.</div>
+            <div class="tl">Copy the commitlint rule configuration file.</div>
+            <div class="tl">Switch to the unprivileged user from now on.</div>
+            <div class="tl">Tell <span class="term" data-definition="Docker is a platform for building, shipping, and running applications inside containers. It packages your app and its dependencies into a portable unit that runs the same way everywhere.">Docker</span> this container listens on port 3000.</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="animate-in">Three security practices are baked right into this file:</p>
+
+      <div class="step-cards stagger-children">
+        <div class="step-card animate-in">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Non-root user</strong>
+            <p>The app runs as <code>appuser</code>, not as the administrator. If someone breaks in, they have guest-level access &mdash; they cannot install software or read other containers' data.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Minimal image</strong>
+            <p>Alpine Linux is a tiny operating system (~5 MB). Less code installed means fewer potential vulnerabilities for attackers to exploit.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Production-only dependencies</strong>
+            <p>The flag <code>--omit=dev</code> skips testing tools, linters, and compilers. These tools could be attack surfaces if left in the final image.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#x1F511;</span>
+        <div class="callout-content">
+          <span class="callout-title">Guest pass, not master key</span>
+          <p>Running as a non-root user is like giving someone a guest pass instead of the master key. Even if an attacker breaks into the container, they can only do what a guest can do &mdash; not format the hard drive.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 3 — THE PERMISSION PASSPORT
+         ============================================================ -->
+    <div class="screen" id="screen-5-3">
+      <h3 class="screen-heading animate-in">The Permission Passport</h3>
+
+      <p class="animate-in">Every GitHub App must declare exactly what it can do. The <code>app.yml</code> manifest is the bot's passport &mdash; it lists the permissions and events the bot needs.</p>
+
+      <h4 class="animate-in" style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-3);margin-top:var(--space-6);">Permissions</h4>
+
+      <div class="badge-list stagger-children">
+        <div class="badge-item animate-in">
+          <span class="badge-code">checks: write</span>
+          <span class="badge-desc">Create and update check runs (the pass/fail badges on PRs)</span>
+        </div>
+        <div class="badge-item animate-in">
+          <span class="badge-code">pull_requests: write</span>
+          <span class="badge-desc">Post and edit comments on pull requests</span>
+        </div>
+        <div class="badge-item animate-in">
+          <span class="badge-code">contents: read</span>
+          <span class="badge-desc">Read commit messages from the repository</span>
+        </div>
+        <div class="badge-item animate-in">
+          <span class="badge-code">metadata: read</span>
+          <span class="badge-desc">Read basic repo info (required for all GitHub Apps)</span>
+        </div>
+      </div>
+
+      <h4 class="animate-in" style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-3);margin-top:var(--space-8);">Secrets</h4>
+
+      <p class="animate-in">The <code>.env.example</code> file lists the <span class="term" data-definition="An environment variable is a named value stored outside your code that configures how the app behaves. Secrets like API keys are passed as environment variables so they never appear in source code.">environment variables</span> the bot needs at runtime. None of these should ever be committed to source control.</p>
+
+      <div class="badge-list stagger-children">
+        <div class="badge-item animate-in">
+          <span class="badge-code">APP_ID</span>
+          <span class="badge-desc">The unique ID GitHub assigns to your app</span>
+        </div>
+        <div class="badge-item animate-in">
+          <span class="badge-code">PRIVATE_KEY_PATH</span>
+          <span class="badge-desc">A cryptographic <span class="term" data-definition="A private key is a secret cryptographic file that proves your identity. It works with a matching public key &mdash; like a unique fingerprint only you possess. Anyone with your private key can impersonate you.">private key</span> that proves you are the app (like a fingerprint)</span>
+        </div>
+        <div class="badge-item animate-in">
+          <span class="badge-code">WEBHOOK_SECRET</span>
+          <span class="badge-desc">A shared password between GitHub and your server to verify <span class="term" data-definition="A webhook secret is a shared password that GitHub and your server both know. GitHub signs every webhook payload with it, and your server checks the signature to confirm the request really came from GitHub.">webhook secret</span> payloads</span>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#x1F6E1;</span>
+        <div class="callout-content">
+          <span class="callout-title">Least privilege</span>
+          <p>The principle of least privilege &mdash; only requesting the minimum permissions needed &mdash; is a cornerstone of security. This bot only asks for what it needs: read commits, write checks, write comments. Nothing else.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 4 — SCALING UP
+         ============================================================ -->
+    <div class="screen" id="screen-5-4">
+      <h3 class="screen-heading animate-in">Scaling Up</h3>
+
+      <p class="animate-in"><span class="term" data-definition="Kubernetes (often shortened to K8s) is an open-source system for automating the deployment, scaling, and management of containerized applications. It decides how many copies of your app to run and where.">Kubernetes</span> is like a hotel concierge. It makes sure enough rooms (<span class="term" data-definition="A replica is one running copy of your application. Multiple replicas handle more traffic and provide redundancy &mdash; if one crashes, the others keep serving requests.">replicas</span>) are available for guests (incoming webhooks), checks that each room is in working order (<span class="term" data-definition="A health check (or health probe) is a periodic test that Kubernetes runs to confirm your application is alive and responding. If the check fails, Kubernetes restarts the container automatically.">health probes</span>), and adds or removes rooms as demand changes (<span class="term" data-definition="Auto-scaling automatically adjusts the number of running replicas based on real-time metrics like CPU usage. When load increases, more replicas spin up; when it drops, extras are removed.">auto-scaling</span>).</p>
+
+      <p class="animate-in">The <span class="term" data-definition="Helm is a package manager for Kubernetes. It uses template files (called charts) and a values.yaml file to configure deployments, so you can change settings without editing raw Kubernetes manifests.">Helm</span> chart for commitlint-bot configures all of this:</p>
+
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in">
+          <div class="pattern-icon" style="background:var(--color-accent-light);color:var(--color-accent);">&#x2194;</div>
+          <div class="pattern-title">Auto-scaling</div>
+          <p class="pattern-desc">2&ndash;10 <span class="term" data-definition="A pod is the smallest deployable unit in Kubernetes. It wraps one or more containers and shares their network and storage. In most cases, one pod = one replica of your app.">replicas</span> based on <span class="term" data-definition="CPU (Central Processing Unit) and memory limits define the maximum compute resources a container can use. They prevent one container from starving others on the same machine.">CPU</span> usage. When average CPU exceeds 70%, Kubernetes spins up more copies.</p>
+        </div>
+        <div class="pattern-card animate-in">
+          <div class="pattern-icon" style="background:var(--color-success-light);color:var(--color-success);">&#x1F3E5;</div>
+          <div class="pattern-title">Health Checks</div>
+          <p class="pattern-desc">The server is pinged every 30 seconds at <code>/probot</code>. If it fails 3 times in a row, Kubernetes restarts the <span class="term" data-definition="A pod is the smallest deployable unit in Kubernetes. It wraps one or more containers and shares their network and storage. In most cases, one pod = one replica of your app.">pod</span>.</p>
+        </div>
+        <div class="pattern-card animate-in">
+          <div class="pattern-icon" style="background:var(--color-info-light);color:var(--color-info);">&#x1F512;</div>
+          <div class="pattern-title"><span class="term" data-definition="TLS (Transport Layer Security) is the protocol behind HTTPS. It encrypts data in transit so that no one between the browser and the server can read or tamper with it. Certificates are auto-renewed so encryption never lapses.">TLS</span> Encryption</div>
+          <p class="pattern-desc">All traffic is encrypted via HTTPS with auto-renewed certificates. The <span class="term" data-definition="An ingress is a Kubernetes resource that manages external access to services, typically HTTP/HTTPS. It acts as the front door, routing incoming requests to the correct internal service.">ingress</span> handles termination.</p>
+        </div>
+        <div class="pattern-card animate-in">
+          <div class="pattern-icon" style="background:var(--color-error-light);color:var(--color-error);">&#x1F4CA;</div>
+          <div class="pattern-title">Resource Limits</div>
+          <p class="pattern-desc">Each instance gets max 500m CPU and 256Mi <span class="term" data-definition="Memory limits define the maximum RAM a container can use. If the container exceeds its limit, Kubernetes kills it and restarts it automatically.">memory</span>. This prevents one runaway pod from starving the rest of the cluster.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#x1F3E8;</span>
+        <div class="callout-content">
+          <span class="callout-title">The hotel analogy</span>
+          <p>On a quiet Monday, two rooms (replicas) handle all the guests. During a company hackathon, the concierge (Kubernetes) opens up to ten rooms. Each room is checked every 30 seconds &mdash; if the lights are off, the concierge sends maintenance (restarts the pod).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 5 — QUIZ
+         ============================================================ -->
+    <div class="screen" id="screen-5-5">
+      <h3 class="screen-heading animate-in">Check Your Understanding</h3>
+
+      <div class="quiz-container animate-in" id="quiz-5">
+
+        <!-- QUESTION 1 -->
+        <div class="quiz-question-block"
+             data-correct="a"
+             data-explanation-right="Multi-stage builds let you compile in one stage and ship only the compiled output. The compiler, source files, and dev dependencies stay behind &mdash; dramatically shrinking the final image."
+             data-explanation-wrong="The key is multi-stage builds. The builder stage compiles the code, and the final stage copies only the compiled JavaScript and production dependencies. Everything else &mdash; the compiler, TypeScript source, dev tools &mdash; is left behind.">
+          <div class="quiz-question">Your Docker image is 800 MB. What should you look at to reduce its size?</div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Check if you are using multi-stage builds &mdash; the builder tools should not be in the final image
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Delete the <code>node_modules</code> folder before deploying
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Compress the Docker image with gzip after building it
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- QUESTION 2 -->
+        <div class="quiz-question-block"
+             data-correct="b"
+             data-explanation-right="The app.yml manifest declares the bot's permissions. If &lsquo;checks: write&rsquo; is missing, GitHub will deny the bot's attempts to create check runs, resulting in permission errors."
+             data-explanation-wrong="The app.yml permissions control what the bot can do. &lsquo;Permission denied&rsquo; errors in production usually mean the manifest is missing a required permission like checks:write or pull_requests:write.">
+          <div class="quiz-question">The bot works in development but gets &ldquo;permission denied&rdquo; errors in production. What might be wrong?</div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The Docker container is running as root instead of appuser
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The app.yml permissions &mdash; the bot might be missing a required permission like <code>checks: write</code>
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The TLS certificate has expired on the ingress
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- QUESTION 3 -->
+        <div class="quiz-question-block"
+             data-correct="c"
+             data-explanation-right="Auto-scaling monitors CPU usage across all replicas. When it exceeds the 70% threshold, Kubernetes automatically spins up more pods (up to 10) to handle the extra load."
+             data-explanation-wrong="When traffic spikes, you need more copies of the app to handle requests. Auto-scaling watches CPU usage and adds replicas (up to 10) when average CPU passes 70%, then removes them when load drops.">
+          <div class="quiz-question">Traffic to your bot spikes during a company hackathon. You see &ldquo;connection refused&rdquo; errors. What Kubernetes feature handles this?</div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Health probes &mdash; they restart unhealthy pods
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Resource limits &mdash; increase the CPU and memory caps
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Auto-scaling &mdash; it should spin up more replicas when CPU exceeds 70%
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-5')">Check Answers</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-5')">Reset</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+<!-- ============================================================
+     MODULE 6 — HOW TO DEPLOY
+     background: var(--color-bg-warm) (even module from 1)
+     ============================================================ -->
+<section class="module" id="module-6" style="background: var(--color-bg-warm);">
+  <div class="module-content">
+
+    <!-- MODULE HEADER -->
+    <header class="module-header animate-in">
+      <span class="module-number">06</span>
+      <h2 class="module-title">How to Deploy</h2>
+      <p class="module-subtitle">From "I have the code" to "the bot is live on GitHub" &mdash; the practical, step-by-step path to running commitlint-bot in the real world.</p>
+    </header>
+
+    <!-- ============================================================
+         SCREEN 1 — YOU DON'T NEED A KUBERNETES CLUSTER
+         ============================================================ -->
+    <div class="screen" id="m6-screen-1">
+      <h3 class="screen-heading animate-in">You Don't Need a Kubernetes Cluster</h3>
+
+      <p class="animate-in">Good news: you do <strong>not</strong> need to be a DevOps engineer to run this bot. The <span class="term" data-definition="Helm is a package manager for Kubernetes. It uses template files (called charts) and a values.yaml file to configure deployments, so you can change settings without editing raw Kubernetes manifests.">Helm</span> charts and <span class="term" data-definition="Kubernetes (often shortened to K8s) is an open-source system for automating the deployment, scaling, and management of containerized applications. It decides how many copies of your app to run and where.">Kubernetes</span> configs in the <span class="term" data-definition="A repository (or repo) is a folder tracked by Git that contains all the project files and their full change history. It is where source code lives.">repository</span> are there for large organizations that already have that infrastructure.</p>
+
+      <p class="animate-in">For everyone else, there are much simpler options. Here are three tiers &mdash; pick the one that fits your situation.</p>
+
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0;">
+          <div class="pattern-icon" style="background: var(--color-success-light); color: var(--color-success);">&#x1F680;</div>
+          <div class="pattern-title">Free &amp; Easy: Platform-as-a-Service</div>
+          <p class="pattern-desc">Railway, Render, or Fly.io. Push your code, set 3 <span class="term" data-definition="An environment variable is a named value stored outside your code that configures how the app behaves. Secrets like API keys are passed as environment variables so they never appear in source code.">environment variables</span>, done. Best for personal use or small teams. Cost: free tier or ~$5/month.</p>
+        </div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1;">
+          <div class="pattern-icon" style="background: var(--color-info-light); color: var(--color-info);">&#x1F5A5;</div>
+          <div class="pattern-title">Medium: Docker on a Cloud VM</div>
+          <p class="pattern-desc">DigitalOcean Droplet, AWS Lightsail, or Hetzner. Run <code>docker build</code> + <code>docker run</code> with your <span class="term" data-definition="A Dockerfile is a text file containing step-by-step instructions for building a Docker image. Each line describes one layer &mdash; install dependencies, copy source code, compile, etc.">Dockerfile</span>. Best for teams that want more control. Cost: ~$5&ndash;10/month.</p>
+        </div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2;">
+          <div class="pattern-icon" style="background: var(--color-accent-light); color: var(--color-accent);">&#x2699;</div>
+          <div class="pattern-title">Advanced: Kubernetes with Helm</div>
+          <p class="pattern-desc">The full setup from the repo. <span class="term" data-definition="Auto-scaling automatically adjusts the number of running replicas based on real-time metrics like CPU usage. When load increases, more replicas spin up; when it drops, extras are removed.">Auto-scaling</span> (2&ndash;10 replicas), health checks, high availability. Best for organizations with existing K8s infrastructure. Cost: $50+/month.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#x2708;</span>
+        <div class="callout-content">
+          <span class="callout-title">Start simple, scale later</span>
+          <p>The right <span class="term" data-definition="Deployment is the process of taking your application from source code on your computer and making it available on a server so that users (or in this case, GitHub) can reach it over the internet.">deployment</span> choice depends on your scale. A solo developer checking 10 PRs a day does not need Kubernetes &mdash; that is like renting a 747 to fly across town. Start simple. You can always upgrade later.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 2 — STEP 1: REGISTER A GITHUB APP
+         ============================================================ -->
+    <div class="screen" id="m6-screen-2">
+      <h3 class="screen-heading animate-in">Step 1 &mdash; Register a GitHub App</h3>
+
+      <p class="animate-in">Before you <span class="term" data-definition="To deploy means to take your application from source code on your computer and make it available on a server so that users (or GitHub) can reach it over the internet.">deploy</span> anything, you need to register a <span class="term" data-definition="A GitHub App is an automated program that integrates with GitHub. It can listen for events (like new PRs), read repository data, and take actions (like posting comments) &mdash; all without a human clicking anything.">GitHub App</span>. This tells GitHub who your bot is, what it is allowed to do, and where to send notifications.</p>
+
+      <div class="step-cards stagger-children">
+        <div class="step-card animate-in" style="--stagger-index: 0;">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Go to the registration page</strong>
+            <p>Visit <code>github.com/settings/apps/new</code> (for a personal app) or your organization's settings page (for org-wide use).</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 1;">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Fill in the basics</strong>
+            <p>Give it a name (like &ldquo;commitlint-bot&rdquo;) and a homepage URL (your repo URL works fine).</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 2;">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Set the Webhook URL</strong>
+            <p>Enter your future server address followed by <code>/api/github/webhooks</code>. This is the <span class="term" data-definition="A webhook URL is the specific internet address where GitHub sends event notifications. When something happens (like a PR being opened), GitHub posts data to this URL so your server can react.">webhook URL</span> &mdash; the address where GitHub will send event notifications. You will update this later once you know your deployment URL.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 3;">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <strong>Configure permissions</strong>
+            <p>Under Permissions, enable: <strong>Checks</strong> (read &amp; write), <strong>Pull Requests</strong> (read &amp; write), <strong>Contents</strong> (read-only), <strong>Metadata</strong> (read-only). These are the minimum the bot needs.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 4;">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <strong>Subscribe to events</strong>
+            <p>Under Events, check the <strong>Pull Request</strong> box. This tells GitHub to send a <span class="term" data-definition="A webhook is an automatic notification. When something happens on GitHub (like a PR being opened), GitHub sends a small data package to a URL you configure &mdash; like a text alert for your server.">webhook</span> every time a PR is opened or updated.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 5;">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <strong>Create the app and note the App ID</strong>
+            <p>Click &ldquo;Create GitHub App.&rdquo; The next page shows your <strong>App ID</strong> &mdash; a number like <code>123456</code>. Write it down. You will need it as an environment variable.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 6;">
+          <div class="step-num">7</div>
+          <div class="step-body">
+            <strong>Generate a private key</strong>
+            <p>Scroll down and click &ldquo;Generate a private key.&rdquo; Your browser downloads a <span class="term" data-definition="A .pem file is a text file containing a cryptographic private key encoded in a standard format. It is used to prove the identity of your GitHub App when making API requests."><code>.pem</code> file</span> &mdash; this is your <span class="term" data-definition="A private key is a secret cryptographic file that proves your identity. It works with a matching public key &mdash; like a unique fingerprint only you possess. Anyone with your private key can impersonate you.">private key</span>. Download it and keep it safe.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 7;">
+          <div class="step-num">8</div>
+          <div class="step-body">
+            <strong>Set a webhook secret</strong>
+            <p>Choose a random string (a password generator works great) and paste it into the Webhook Secret field. This shared secret proves that incoming webhooks are really from GitHub, not an impersonator.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#x1F511;</span>
+        <div class="callout-content">
+          <span class="callout-title">Guard the private key</span>
+          <p>The private key is like a fingerprint &mdash; it proves to GitHub that API requests are really coming from your app, not an impersonator. Never commit it to your repo or share it publicly. If it leaks, revoke it immediately and generate a new one.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 3 — STEP 2: DEPLOY (THE EASY WAY)
+         ============================================================ -->
+    <div class="screen" id="m6-screen-3">
+      <h3 class="screen-heading animate-in">Step 2 &mdash; Deploy (The Easy Way)</h3>
+
+      <p class="animate-in">The simplest path is a <span class="term" data-definition="PaaS (Platform as a Service) is a cloud service that handles servers, networking, and deployment for you. You push your code, set a few settings, and the platform runs it. Examples include Railway, Render, and Fly.io.">PaaS</span> like Railway. You do not need to manage servers, install Docker, or configure anything beyond the basics.</p>
+
+      <div class="step-cards stagger-children">
+        <div class="step-card animate-in" style="--stagger-index: 0;">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Push your code to GitHub</strong>
+            <p>Make sure the commitlint-bot source code is in a GitHub repository. Railway will pull it from there.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 1;">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Sign up and connect</strong>
+            <p>Go to <code>railway.app</code>, sign up, and connect your GitHub account. This lets Railway access your repos.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 2;">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Create a new project from your repo</strong>
+            <p>Click &ldquo;New Project,&rdquo; select your commitlint-bot repository, and Railway will start setting it up.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 3;">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <strong>Add your environment variables</strong>
+            <p>In the Railway dashboard, add three variables: <code>APP_ID</code> (from Step 1), <code>PRIVATE_KEY</code> (paste the full contents of your .pem file), and <code>WEBHOOK_SECRET</code> (the random string you chose).</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 4;">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <strong>Railway builds automatically</strong>
+            <p>Railway detects the Dockerfile in your repo and builds the app. No extra configuration needed &mdash; it runs on port 3000 by default.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 5;">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <strong>Copy your public URL</strong>
+            <p>Once deployed, Railway gives you a public URL (something like <code>commitlint-bot-production.up.railway.app</code>). Copy it.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 6;">
+          <div class="step-num">7</div>
+          <div class="step-body">
+            <strong>Update the webhook URL</strong>
+            <p>Go back to your GitHub App settings and update the Webhook URL to: <code>https://your-railway-url/api/github/webhooks</code>. Now GitHub knows where to send notifications.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#x1F504;</span>
+        <div class="callout-content">
+          <span class="callout-title">Same steps, different platforms</span>
+          <p>Render and Fly.io work almost identically &mdash; push code, set env vars, get a URL. The core steps are the same on any platform. Pick whichever one you prefer or already have an account with.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 4 — STEP 3: INSTALL AND TEST
+         ============================================================ -->
+    <div class="screen" id="m6-screen-4">
+      <h3 class="screen-heading animate-in">Step 3 &mdash; Install and Test</h3>
+
+      <p class="animate-in">Your bot is deployed and GitHub knows where to find it. Now you need to install it on the repositories you want to monitor, and verify everything works.</p>
+
+      <div class="step-cards stagger-children">
+        <div class="step-card animate-in" style="--stagger-index: 0;">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Install the app</strong>
+            <p>In your GitHub App settings, click &ldquo;Install App&rdquo; in the sidebar. Choose which repositories (or the whole organization) the bot should monitor.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 1;">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Open a test pull request</strong>
+            <p>Create a branch, add a commit with a deliberately bad message (like <code>testing stuff</code>), and open a PR.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 2;">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Watch the bot respond</strong>
+            <p>Within seconds, the bot should post a comment listing the violations and set a failing check status on your PR.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 3;">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <strong>Fix and verify</strong>
+            <p>Push a new commit with a proper message (like <code>fix: correct the commit format</code>). The bot updates its comment and the check turns green.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#x1F6E0;</span>
+        <div class="callout-content">
+          <span class="callout-title">Troubleshooting checklist</span>
+          <p>If the bot does not respond, check three things: (1) Is the webhook URL correct and reachable from the internet? (2) Are the environment variables set correctly on your deployment platform? (3) Does the GitHub App have the right permissions? These three cover 95% of setup issues.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 5 — QUIZ
+         ============================================================ -->
+    <div class="screen" id="m6-screen-5">
+      <h3 class="screen-heading animate-in">Check Your Understanding</h3>
+
+      <div class="quiz-container animate-in" id="quiz-module6">
+
+        <!-- QUESTION 1 -->
+        <div class="quiz-question-block"
+             data-correct="b"
+             data-explanation-right="If the app logs show no incoming requests, GitHub is not reaching your server. The most common cause is the Webhook URL in your GitHub App settings not matching your actual deployment URL. Update it to point to your Railway URL + <code>/api/github/webhooks</code>."
+             data-explanation-wrong="The logs showing no incoming requests means GitHub cannot find your server. This points to the Webhook URL &mdash; if it does not match your Railway deployment URL, GitHub has nowhere to send the notifications. Double-check the URL in your GitHub App settings.">
+          <p class="quiz-question">1. You deployed the bot to Railway but it is not responding to PRs. The app logs show no incoming requests. What is most likely wrong?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The Dockerfile has a bug and the app is not running
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The Webhook URL in your GitHub App settings does not point to your Railway deployment URL
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Railway does not support Node.js applications
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- QUESTION 2 -->
+        <div class="quiz-question-block"
+             data-correct="a"
+             data-explanation-right="A platform like Railway or Render is the right call. Push the code, set three environment variables, and the bot is live. Kubernetes would be massive overkill for a 5-person team with no DevOps experience."
+             data-explanation-wrong="For a small team with no DevOps background, a PaaS like Railway or Render is the best fit. It handles servers, builds, and networking automatically. Kubernetes requires significant infrastructure knowledge and would be overkill at this scale.">
+          <p class="quiz-question">2. A colleague wants to run commitlint-bot for their 5-person startup. They have no DevOps experience. Which deployment option would you recommend?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              A platform like Railway or Render &mdash; push code, set env vars, done
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Kubernetes with the included Helm charts for maximum reliability
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              A Docker container on a self-managed Linux server
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- QUESTION 3 -->
+        <div class="quiz-question-block"
+             data-correct="c"
+             data-explanation-right="A leaked private key is a compromised identity. Even if you delete the commit, the key is in the Git history and potentially cached by anyone who pulled the repo. You must revoke the old key immediately in your GitHub App settings and generate a fresh one."
+             data-explanation-wrong="Deleting the commit or making the repo private is not enough &mdash; the key is already in the Git history and may have been copied. The only safe response is to revoke the compromised key in your GitHub App settings and generate a brand-new one.">
+          <p class="quiz-question">3. You accidentally committed your <code>.pem</code> private key file to the repo and pushed it. What should you do?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Delete the file in a new commit and push again &mdash; the old commit will be buried in history
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Make the repository private so nobody can see the key
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Immediately revoke the key in your GitHub App settings and generate a new one &mdash; the old key is compromised
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div style="display: flex; gap: var(--space-3); margin-top: var(--space-6);">
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module6')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module6')">Reset</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+  </main>
+
+</body>
+</html>

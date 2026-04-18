@@ -1,0 +1,337 @@
+<!-- ============================================================
+     MODULE 3 — THE WEBHOOK PIPELINE
+     ============================================================ -->
+<section class="module" id="module-3" style="background: var(--color-bg);">
+  <div class="module-content">
+
+    <!-- MODULE HEADER -->
+    <header class="module-header animate-in">
+      <span class="module-number">03</span>
+      <h2 class="module-title">The Webhook Pipeline</h2>
+      <p class="module-subtitle">Follow a pull request event from the moment it leaves GitHub to the moment the bot posts its verdict back.</p>
+    </header>
+
+    <!-- ── SCREEN 1: THE JOURNEY BEGINS ──────────────────────── -->
+    <div class="screen" id="m3-screen-1">
+      <h3 class="screen-heading animate-in">The Journey Begins</h3>
+
+      <p class="animate-in">Think of this like a package sorting facility. A package (the PR event) arrives at the loading dock (Probot), gets routed to the right inspector (handler), each item (commit) gets quality-checked (linter), a report gets written (formatter), and the results get shipped back (GitHub <span class="term" data-definition="An Application Programming Interface — a set of rules that lets two programs talk to each other over the internet.">API</span>).</p>
+
+      <p class="animate-in">Click through the animation below to watch a <span class="term" data-definition="A webhook is an automatic message sent from one app to another when something happens. GitHub sends a webhook to your server every time a pull request is opened or updated.">webhook</span> travel through the entire pipeline. Notice how the handler uses <span class="term" data-definition="Paginate means to fetch results in pages rather than all at once. The GitHub API returns at most 100 items per request, so the bot keeps asking for the next page until it has everything.">paginate</span> to fetch commits &mdash; because <span class="term" data-definition="Pagination is a technique for retrieving large lists in small chunks (pages). Instead of downloading 500 commits in one request, you get 100 at a time.">pagination</span> keeps things fast even on giant PRs.</p>
+
+      <div class="flow-animation animate-in" data-steps='[
+        {"highlight":"flow-actor-1","label":"Developer opens a pull request on GitHub"},
+        {"highlight":"flow-actor-1","label":"GitHub fires a webhook to your server","packet":true,"from":"actor-1","to":"actor-2"},
+        {"highlight":"flow-actor-2","label":"Probot receives the event and calls the handler","packet":true,"from":"actor-2","to":"actor-3"},
+        {"highlight":"flow-actor-3","label":"Handler fetches all commits from the GitHub API","packet":true,"from":"actor-3","to":"actor-1"},
+        {"highlight":"flow-actor-4","label":"Each commit message is checked against the rules","packet":true,"from":"actor-3","to":"actor-4"},
+        {"highlight":"flow-actor-5","label":"Results are formatted into a readable comment","packet":true,"from":"actor-4","to":"actor-5"},
+        {"highlight":"flow-actor-1","label":"Check run + comment posted back to the PR","packet":true,"from":"actor-5","to":"actor-1"}
+      ]'>
+
+        <div class="flow-actors">
+          <div class="flow-actor" id="flow-actor-1">
+            <div class="flow-actor-icon" style="border-color: var(--color-actor-1); color: var(--color-actor-1);">GH</div>
+            <span>GitHub</span>
+          </div>
+          <div class="flow-actor" id="flow-actor-2">
+            <div class="flow-actor-icon" style="border-color: var(--color-actor-2); color: var(--color-actor-2);">PB</div>
+            <span>Probot</span>
+          </div>
+          <div class="flow-actor" id="flow-actor-3">
+            <div class="flow-actor-icon" style="border-color: var(--color-actor-3); color: var(--color-actor-3);">HD</div>
+            <span>Handler</span>
+          </div>
+          <div class="flow-actor" id="flow-actor-4">
+            <div class="flow-actor-icon" style="border-color: var(--color-actor-4); color: var(--color-actor-4);">LN</div>
+            <span>Linter</span>
+          </div>
+          <div class="flow-actor" id="flow-actor-5">
+            <div class="flow-actor-icon" style="border-color: var(--color-actor-5); color: var(--color-actor-5);">FM</div>
+            <span>Formatter</span>
+          </div>
+        </div>
+
+        <div class="flow-packet"></div>
+        <div class="flow-step-label">Click &quot;Next Step&quot; to begin</div>
+
+        <div class="flow-controls">
+          <button class="btn btn-primary flow-next-btn">Next Step</button>
+          <button class="btn flow-reset-btn">Reset</button>
+          <span class="flow-progress">Step 0 / 7</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN 2: GROUP CHAT ──────────────────────────────── -->
+    <div class="screen" id="m3-screen-2">
+      <h3 class="screen-heading animate-in">Group Chat</h3>
+
+      <p class="animate-in">Now watch the same pipeline play out as a conversation. A developer just opened PR #42 with three commits &mdash; two good ones and one bad one. See how the components coordinate.</p>
+
+      <div class="chat-window animate-in" id="chat-module3">
+        <div class="chat-messages">
+
+          <div class="chat-message" data-msg="1" data-sender="GitHub" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-1);">G</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-1);">GitHub</span>
+              <p>Hey Probot, someone just opened PR #42 on test-repo.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="2" data-sender="Probot" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-2);">P</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-2);">Probot</span>
+              <p>Got it! Routing to the pull request handler.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="3" data-sender="Handler" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-3);">H</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-3);">Handler</span>
+              <p>Let me grab all the commits on this PR... Found 3 commits.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="4" data-sender="Handler" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-3);">H</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-3);">Handler</span>
+              <p>Linter, can you check these commit messages for me?</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="5" data-sender="Linter" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-4);">L</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-4);">Linter</span>
+              <p>Checking... &ldquo;feat: add login&rdquo; looks good. &ldquo;fix: typo&rdquo; looks good. But &ldquo;updated stuff&rdquo; has no type prefix!</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="6" data-sender="Linter" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-4);">L</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-4);">Linter</span>
+              <p>Result: 2 valid, 1 invalid. Overall: FAIL.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="7" data-sender="Handler" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-3);">H</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-3);">Handler</span>
+              <p>Formatter, write up a comment with the violations.</p>
+            </div>
+          </div>
+
+          <div class="chat-message" data-msg="8" data-sender="Formatter" style="display:none">
+            <div class="chat-avatar" style="background: var(--color-actor-5);">F</div>
+            <div class="chat-bubble">
+              <span class="chat-sender" style="color: var(--color-actor-5);">Formatter</span>
+              <p>Done! Posting the check run (failure) and comment to PR #42.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="chat-typing" style="display:none">
+          <div class="chat-avatar" id="chat-module3-typing-avatar" style="background: var(--color-actor-1); width:28px; height:28px; font-size: var(--text-xs);">G</div>
+          <div class="chat-typing-dots">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+
+        <div class="chat-controls">
+          <button class="btn btn-primary chat-next-btn">Next Message</button>
+          <button class="btn chat-all-btn">Play All</button>
+          <button class="btn chat-reset-btn">Reset</button>
+          <span class="chat-progress">0 / 8 messages</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN 3: THE SMART COMMENT UPDATE ────────────────── -->
+    <div class="screen" id="m3-screen-3">
+      <h3 class="screen-heading animate-in">The Smart Comment Update</h3>
+
+      <p class="animate-in">Every time commits change on a PR, the bot runs again. But you never see ten bot comments piling up &mdash; only one, which keeps updating itself. How?</p>
+
+      <p class="animate-in">The trick is a hidden <span class="term" data-definition="A marker is an invisible tag hidden inside content that only code can see. It acts like a secret bookmark so software can find its own previous work.">marker</span>. The bot hides an invisible HTML comment in every message it posts. When it runs again, it searches for that marker to find its old comment and update it &mdash; instead of flooding the PR with duplicates.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">TypeScript</span>
+<code><span class="code-line"><span class="code-keyword">const</span> <span class="code-property">BOT_MARKER</span> = <span class="code-string">'&lt;!-- commitlint-bot --&gt;'</span>;</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line"><span class="code-keyword">const</span> <span class="code-property">existing</span> = comments.<span class="code-function">find</span>(</span>
+<span class="code-line">  (<span class="code-property">c</span>) =&gt;</span>
+<span class="code-line">    c.body?.<span class="code-function">includes</span>(<span class="code-property">BOT_MARKER</span>) &amp;&amp;</span>
+<span class="code-line">    c.performed_via_github_app?.id ===</span>
+<span class="code-line">      <span class="code-function">Number</span>(process.env.<span class="code-property">APP_ID</span>)</span>
+<span class="code-line">);</span></code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Create an invisible bookmark string: <code>&lt;!-- commitlint-bot --&gt;</code>.</div>
+            <div class="tl">&nbsp;</div>
+            <div class="tl">Look through every comment on this PR...</div>
+            <div class="tl">...and try to find one where...</div>
+            <div class="tl">...the comment body contains our invisible bookmark, AND...</div>
+            <div class="tl">...the comment was posted by our own GitHub App</div>
+            <div class="tl">(identified by the <span class="term" data-definition="An environment variable is a value stored outside your code, in the server&apos;s configuration. It keeps secrets like API keys out of the source code.">environment variable</span> APP_ID).</div>
+            <div class="tl">If found, we have a reference to our old comment.</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="animate-in">Think of it like a post-it note the bot leaves for itself. The <code>&lt;!-- ... --&gt;</code> syntax is an HTML comment &mdash; completely invisible to anyone reading the PR, but the bot can still find it with a simple text search.</p>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#x1f4a1;</span>
+        <div class="callout-content">
+          <span class="callout-title">Pattern Spotlight: Update-or-Create</span>
+          <p>This <span class="term" data-definition="An upsert is an operation that updates an existing record if one is found, or creates (inserts) a new one if not. It combines &ldquo;update&rdquo; and &ldquo;insert&rdquo; into a single smart action.">upsert</span> pattern is everywhere in software &mdash; from browser local storage to database operations. When you tell AI to &ldquo;post a status update,&rdquo; always ask: should it create a new one or update the existing one? The answer usually determines whether your app floods users with noise.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN 4: CODE TRANSLATION — CHECK RUN ────────────── -->
+    <div class="screen" id="m3-screen-4">
+      <h3 class="screen-heading animate-in">Creating the Check Run</h3>
+
+      <p class="animate-in">After linting every commit, the handler creates a <span class="term" data-definition="A Check Run is a pass/fail badge that GitHub displays directly on a pull request. It tells reviewers at a glance whether automated checks passed or failed.">Check Run</span> &mdash; that green checkmark or red X you see on every pull request. Here is the exact code that does it.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">TypeScript</span>
+<code><span class="code-line"><span class="code-keyword">await</span> <span class="code-property">context</span>.octokit.rest.checks.<span class="code-function">create</span>({</span>
+<span class="code-line">  ...<span class="code-property">repo</span>,</span>
+<span class="code-line">  name: <span class="code-property">CHECK_NAME</span>,</span>
+<span class="code-line">  head_sha: pr.head.<span class="code-property">sha</span>,</span>
+<span class="code-line">  status: <span class="code-string">'completed'</span>,</span>
+<span class="code-line">  conclusion: summary.allValid</span>
+<span class="code-line">    ? <span class="code-string">'success'</span></span>
+<span class="code-line">    : <span class="code-string">'failure'</span>,</span>
+<span class="code-line">  output: {</span>
+<span class="code-line">    title: checkOutput.<span class="code-property">title</span>,</span>
+<span class="code-line">    summary: checkOutput.<span class="code-property">summary</span>,</span>
+<span class="code-line">  },</span>
+<span class="code-line">});</span></code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Tell the GitHub <span class="term" data-definition="An Application Programming Interface — a set of rules that lets two programs talk to each other over the internet.">API</span> to create a new check run...</div>
+            <div class="tl">...on this repository...</div>
+            <div class="tl">...with the bot&apos;s display name...</div>
+            <div class="tl">...attached to this specific commit (<span class="term" data-definition="A SHA is a unique fingerprint for a commit — a long string of letters and numbers that identifies exactly one version of the code.">SHA</span>)...</div>
+            <div class="tl">...mark it as finished...</div>
+            <div class="tl">...if every commit was valid, the conclusion is &ldquo;success&rdquo; (green check);</div>
+            <div class="tl">...otherwise, the conclusion is &ldquo;failure&rdquo; (red X).</div>
+            <div class="tl">...and blank line...</div>
+            <div class="tl">Attach a human-readable title...</div>
+            <div class="tl">...and a detailed summary of what passed and what failed.</div>
+            <div class="tl">&nbsp;</div>
+            <div class="tl">Send it off!</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="animate-in">The key decision is on the <code>conclusion</code> line. The ternary expression <code>summary.allValid ? 'success' : 'failure'</code> is a one-line if/else: &ldquo;Are all commits valid? If yes, success. If no, failure.&rdquo;</p>
+
+      <p class="animate-in">The <span class="term" data-definition="The payload is the data that arrives with a webhook. For a pull request event, it includes the PR number, the branch name, the author, and more.">payload</span> gives us <code>pr.head.sha</code> &mdash; the latest commit&apos;s fingerprint &mdash; so GitHub knows exactly which commit to attach the badge to. The <span class="term" data-definition="In Probot, context is the object that carries everything about the current event: the payload data, the authenticated API client (octokit), and helper methods.">context</span> object provides the authenticated API client that actually sends the request.</p>
+    </div>
+
+    <!-- ── SCREEN 5: QUIZ ────────────────────────────────────── -->
+    <div class="screen" id="m3-screen-5">
+      <h3 class="screen-heading animate-in">Check Your Understanding</h3>
+
+      <p class="animate-in">Three real scenarios. Think through each one before picking an answer.</p>
+
+      <div class="quiz-container animate-in" id="quiz-module3">
+
+        <!-- Q1 -->
+        <div class="quiz-question-block"
+             data-correct="a"
+             data-explanation-right="The bot searches for its hidden marker in existing comments, finds the one it left on the first push, and updates that comment with the new results."
+             data-explanation-wrong="The bot does not create a new comment. It uses the hidden HTML marker to find its previous comment and updates it in place.">
+          <p class="quiz-question">A developer pushes 3 new commits to an existing PR. The bot already left a comment on the first push. What happens?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The bot updates the existing comment instead of creating a new one
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The bot deletes the old comment and posts a brand new one
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The bot posts a second comment underneath the first one
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-question-block"
+             data-correct="b"
+             data-explanation-right="The BOT_MARKER is the invisible HTML comment that the bot embeds in every message it posts. If it is missing or changed, the bot cannot find its old comment and will keep creating new ones."
+             data-explanation-wrong="The BOT_MARKER &mdash; the hidden HTML comment &lt;!-- commitlint-bot --&gt; &mdash; is how the bot identifies its own previous comments. If something is wrong with it, duplicates appear.">
+          <p class="quiz-question">You notice the bot is posting duplicate comments on every push. What would you check first?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The linter rules file for syntax errors
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The BOT_MARKER &mdash; the hidden HTML comment that helps the bot find its old comments
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The GitHub webhook secret token
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-question-block"
+             data-correct="a"
+             data-explanation-right="The handler uses summary.allValid ? &apos;success&apos; : &apos;failure&apos; to decide the check run conclusion. If any commit is invalid, allValid is false and the conclusion is &apos;failure&apos;."
+             data-explanation-wrong="The decision lives in the handler code, specifically in the line: conclusion: summary.allValid ? &apos;success&apos; : &apos;failure&apos;. The linter determines validity, but the handler translates that into the check run conclusion.">
+          <p class="quiz-question">The bot creates a check run with conclusion &ldquo;failure.&rdquo; Where in the code is this decision made?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The handler &mdash; it uses <code>summary.allValid ? 'success' : 'failure'</code>
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The formatter &mdash; it writes the failure message
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              GitHub itself &mdash; it decides based on the commit messages
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div style="margin-top: var(--space-6);">
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module3')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module3')">Try Again</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

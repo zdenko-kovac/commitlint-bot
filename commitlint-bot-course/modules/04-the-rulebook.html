@@ -1,0 +1,341 @@
+<section class="module" id="module-4" style="background: var(--color-bg-warm);">
+  <div class="module-content">
+
+    <!-- ═══════════════════════════════════════════════════════════
+         MODULE HEADER
+         ═══════════════════════════════════════════════════════════ -->
+    <header class="module-header animate-in">
+      <span class="module-number">04</span>
+      <h2 class="module-title">The Rulebook</h2>
+      <p class="module-subtitle">How the bot reads your commit messages, checks them against the rules, and tells you what went wrong.</p>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SCREEN 1 — How the Inspector Works
+         ═══════════════════════════════════════════════════════════ -->
+    <div class="screen" id="m4-screen-1">
+      <h3 class="screen-heading animate-in">How the Inspector Works</h3>
+
+      <p class="animate-in">Think of a spell-checker, but for commit messages instead of essays. The <span class="term" data-definition="A linter is a tool that checks text or code against a set of formatting rules, flagging anything that doesn't match.">linter</span> never reads your code. It only reads the <strong>first line</strong> of each commit message and checks whether it follows the conventional format.</p>
+
+      <p class="animate-in">Here is the core loop that does all the checking:</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">TypeScript</span>
+<code><span class="code-keyword">for</span> (<span class="code-keyword">const</span> commit <span class="code-keyword">of</span> commits) {
+  <span class="code-keyword">const</span> subject <span class="code-operator">=</span> commit.message.<span class="code-function">split</span>(<span class="code-string">'\n'</span>)[<span class="code-number">0</span>];
+  <span class="code-keyword">const</span> outcome <span class="code-operator">=</span> <span class="code-keyword">await</span> <span class="code-function">lint</span>(subject, rules);
+  results.<span class="code-function">push</span>({
+    sha: commit.sha,
+    message: subject,
+    valid: outcome.valid,
+    errors: outcome.errors.<span class="code-function">map</span>(
+      (e) <span class="code-operator">=></span> <span class="code-string">`${e.name}: ${e.message}`</span>
+    ),
+    warnings: outcome.warnings.<span class="code-function">map</span>(
+      (w) <span class="code-operator">=></span> <span class="code-string">`${w.name}: ${w.message}`</span>
+    ),
+  });
+}</code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl"><strong>Go through each commit, one at a time.</strong></div>
+            <div class="tl">Grab only the first line of the message (everything before the first line break).</div>
+            <div class="tl">Run that first line through the rule checker and wait for the result.</div>
+            <div class="tl">Save the result into our list, including:</div>
+            <div class="tl">&bull; The commit's unique ID (<code>sha</code>)</div>
+            <div class="tl">&bull; The first-line text we checked</div>
+            <div class="tl">&bull; Whether it passed (<code>valid</code>)</div>
+            <div class="tl">&bull; Any errors, converted into readable strings using the <span class="term" data-definition="The map function transforms every item in a list using the same rule. Give it a list of 5 items and a transformation rule, and you get back a new list of 5 transformed items.">map function</span></div>
+            <div class="tl">&bull; Any warnings, also converted into readable strings</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#128270;</span>
+        <div class="callout-content">
+          <span class="callout-title">Why only the first line?</span>
+          <p>The <span class="term" data-definition="A for loop repeats a block of code once for each item in a collection. It is the workhorse of programming — any time you need to 'do this for every item,' you use a loop.">for loop</span> calls <code>commit.message.split('\n')[0]</code>. That splits the message at every line break and grabs item zero (the first one). Conventional Commits only cares about that first line's format.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SCREEN 2 — The Rules Cache
+         ═══════════════════════════════════════════════════════════ -->
+    <div class="screen" id="m4-screen-2">
+      <h3 class="screen-heading animate-in">The Rules Cache</h3>
+
+      <p class="animate-in">Before the bot can check anything, it needs the rulebook itself. Loading rules from a config file takes time, so the bot uses a clever shortcut: it loads them <strong>once</strong> and remembers the answer.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">TypeScript</span>
+<code><span class="code-keyword">let</span> rulesCache: <span class="code-property">QualifiedRules</span> <span class="code-operator">|</span> <span class="code-keyword">null</span> <span class="code-operator">=</span> <span class="code-keyword">null</span>;
+
+<span class="code-keyword">async function</span> <span class="code-function">getRules</span>(): <span class="code-property">Promise</span>&lt;<span class="code-property">QualifiedRules</span>&gt; {
+  <span class="code-keyword">if</span> (rulesCache) <span class="code-keyword">return</span> rulesCache;
+  <span class="code-keyword">const</span> config <span class="code-operator">=</span> <span class="code-keyword">await</span> <span class="code-function">load</span>({
+    extends: [<span class="code-string">'@commitlint/config-conventional'</span>]
+  });
+  rulesCache <span class="code-operator">=</span> config.rules;
+  <span class="code-keyword">return</span> rulesCache;
+}</code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Create an empty shelf labeled "rulesCache." It starts with nothing on it.</div>
+            <div class="tl">When someone asks for the rules:</div>
+            <div class="tl"><strong>First, check the shelf.</strong> If the rules are already there, hand them over immediately.</div>
+            <div class="tl">If the shelf is empty, go load the standard rulebook from the config file (this is the slow part).</div>
+            <div class="tl">Put the rules on the shelf so we never have to load them again.</div>
+            <div class="tl">Hand over the rules.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#9889;</span>
+        <div class="callout-content">
+          <span class="callout-title">Why caching matters</span>
+          <p><span class="term" data-definition="Caching means storing a result you already computed so you can reuse it instantly instead of recalculating. Your browser caches web pages, your phone caches photos, and this bot caches its rules.">Caching</span> &mdash; storing something you already computed so you don't have to compute it again &mdash; is one of the most powerful patterns in software. It shows up everywhere: your browser caches web pages, your phone caches photos, and this bot caches its rules. When telling AI to build something, asking "should we cache this?" is one of the highest-value questions you can ask.</p>
+        </div>
+      </div>
+
+      <p class="animate-in">Notice the <span class="term" data-definition="A TypeScript type is a label that tells the computer what shape of data to expect — like saying 'this box only holds numbers' or 'this shelf only holds QualifiedRules.'">TypeScript type</span> annotations: <code>QualifiedRules | null</code> means the shelf can hold either the rules <em>or</em> nothing. The <span class="term" data-definition="async/await is a way to write code that waits for slow operations (like loading a file from disk or calling an API) without freezing the rest of the program. 'async' marks a function as potentially slow; 'await' means 'pause here until this finishes.'">async/await</span> keywords tell the program to pause while the file loads, rather than freezing everything.</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SCREEN 3 — The Config File
+         ═══════════════════════════════════════════════════════════ -->
+    <div class="screen" id="m4-screen-3">
+      <h3 class="screen-heading animate-in">The Config File</h3>
+
+      <p class="animate-in">The rulebook itself lives in a tiny file at the project root. This is the entire thing:</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">JavaScript</span>
+<code><span class="code-property">module.exports</span> <span class="code-operator">=</span> {
+  extends: [<span class="code-string">'@commitlint/config-conventional'</span>],
+  ignores: [
+    (message) <span class="code-operator">=></span>
+      <span class="code-operator">/</span><span class="code-string">^Merge\s</span><span class="code-operator">/</span>.<span class="code-function">test</span>(message)
+  ],
+};</code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl"><span class="term" data-definition="module.exports is how a JavaScript file shares its contents with other files. Think of it as putting something in the outbox so other parts of the program can pick it up.">module.exports</span> = make these settings available to any file that asks for them.</div>
+            <div class="tl"><span class="term" data-definition="'extends' means 'start with all the rules from this other config and build on top of them.' It is like saying 'follow the standard rulebook, then I will add my own tweaks.'">extends</span>: Start with the standard Conventional Commits rulebook. Don't reinvent the wheel.</div>
+            <div class="tl"><strong>ignores:</strong> Create an exception. If a message starts with "Merge&nbsp;" followed by a space, skip it entirely.</div>
+            <div class="tl">Why? Because Git auto-generates merge commit messages (like <code>Merge branch 'main'</code>), and those don't follow the conventional format. This <span class="term" data-definition="A regex (regular expression) is a mini-language for describing text patterns. /^Merge\\s/ means 'starts with the word Merge followed by a space.' Regexes are used everywhere for searching and validating text.">regex</span> <code>/^Merge\s/</code> catches them.</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="animate-in">The <code>config-conventional</code> rulebook recognizes these commit types:</p>
+
+      <div class="badge-list stagger-children animate-in">
+        <div class="badge-item animate-in" style="--stagger-index:0">
+          <span class="badge-code">feat</span>
+          <span class="badge-desc">A new feature for users</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:1">
+          <span class="badge-code">fix</span>
+          <span class="badge-desc">A bug fix</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:2">
+          <span class="badge-code">chore</span>
+          <span class="badge-desc">Maintenance tasks (deps, configs)</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:3">
+          <span class="badge-code">docs</span>
+          <span class="badge-desc">Documentation-only changes</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:4">
+          <span class="badge-code">style</span>
+          <span class="badge-desc">Formatting, whitespace (not CSS)</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:5">
+          <span class="badge-code">refactor</span>
+          <span class="badge-desc">Restructuring code without changing behavior</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:6">
+          <span class="badge-code">test</span>
+          <span class="badge-desc">Adding or updating tests</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:7">
+          <span class="badge-code">perf</span>
+          <span class="badge-desc">Performance improvements</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:8">
+          <span class="badge-code">ci</span>
+          <span class="badge-desc">Changes to CI/CD pipelines</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:9">
+          <span class="badge-code">build</span>
+          <span class="badge-desc">Changes to the build system or dependencies</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index:10">
+          <span class="badge-code">revert</span>
+          <span class="badge-desc">Undoing a previous commit</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SCREEN 4 — The Formatted Output
+         ═══════════════════════════════════════════════════════════ -->
+    <div class="screen" id="m4-screen-4">
+      <h3 class="screen-heading animate-in">The Formatted Output</h3>
+
+      <p class="animate-in">Once the <span class="term" data-definition="A linter is a tool that checks text or code against a set of formatting rules, flagging anything that doesn't match.">linter</span> finishes, the bot needs to tell you what went wrong. The <code>formatComment</code> function builds a <span class="term" data-definition="Markdown is a lightweight text formatting language. Surrounding text with ** makes it bold, # makes a heading, and - makes a bullet point. GitHub renders Markdown into styled HTML automatically.">Markdown</span> comment that GitHub renders directly on your pull request.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">TypeScript</span>
+<code><span class="code-keyword">for</span> (<span class="code-keyword">const</span> r <span class="code-keyword">of</span> summary.results) {
+  <span class="code-keyword">if</span> (r.valid) <span class="code-keyword">continue</span>;
+  lines.<span class="code-function">push</span>(
+    <span class="code-string">`### \`${r.sha.substring(0, 7)}\` ${r.message}`</span>
+  );
+  <span class="code-keyword">if</span> (r.errors.length <span class="code-operator">></span> <span class="code-number">0</span>) {
+    lines.<span class="code-function">push</span>(<span class="code-string">'**Errors:**'</span>);
+    <span class="code-keyword">for</span> (<span class="code-keyword">const</span> e <span class="code-keyword">of</span> r.errors)
+      lines.<span class="code-function">push</span>(<span class="code-string">`- ${e}`</span>);
+  }
+  <span class="code-keyword">if</span> (r.warnings.length <span class="code-operator">></span> <span class="code-number">0</span>) {
+    lines.<span class="code-function">push</span>(<span class="code-string">'**Warnings:**'</span>);
+    <span class="code-keyword">for</span> (<span class="code-keyword">const</span> w <span class="code-keyword">of</span> r.warnings)
+      lines.<span class="code-function">push</span>(<span class="code-string">`- ${w}`</span>);
+  }
+}</code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Go through every result from the linter.</div>
+            <div class="tl">If this commit passed, <strong>skip it</strong> &mdash; only show the failures.</div>
+            <div class="tl">For each failure, add a heading with the first 7 characters of the commit ID and the message. The <span class="term" data-definition="A template literal is a string wrapped in backticks (`) instead of quotes. It lets you embed variables directly inside the text using ${variable}, so you don't have to glue strings together manually.">template literal</span> <code>`...${r.sha}...`</code> drops the values right into the text.</div>
+            <div class="tl">If there are errors, list them as bullet points.</div>
+            <div class="tl">If there are warnings, list those too.</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="animate-in">Here is what the output actually looks like when GitHub renders it on a pull request:</p>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#128172;</span>
+        <div class="callout-content">
+          <span class="callout-title">Rendered GitHub Comment</span>
+          <div style="font-family: var(--font-body); font-size: var(--text-sm); line-height: var(--leading-loose);">
+            <p style="font-size: var(--text-lg); font-weight: 700; color: var(--color-error); margin-bottom: var(--space-3);">&#10060; Conventional Commit Violations</p>
+            <p style="color: var(--color-text-secondary); margin-bottom: var(--space-4);">The following commits do not follow the <span style="color: var(--color-accent); text-decoration: underline;">Conventional Commits</span> specification:</p>
+            <div style="background: var(--color-surface); border-radius: var(--radius-sm); padding: var(--space-4); margin-bottom: var(--space-3); border: 1px solid var(--color-border-light);">
+              <p style="font-weight: 700; margin-bottom: var(--space-2);"><code style="font-family: var(--font-mono); background: var(--color-bg-code); color: #CDD6F4; padding: 2px 6px; border-radius: 4px; font-size: var(--text-xs);">a1b2c3d</code> fixed the login bug</p>
+              <p style="font-weight: 700; color: var(--color-error); margin-bottom: var(--space-1);">Errors:</p>
+              <p style="color: var(--color-text-secondary); margin: 0;">&bull; type-enum: type must be one of [feat, fix, chore, ...]</p>
+            </div>
+            <hr style="border: none; border-top: 1px solid var(--color-border-light); margin: var(--space-4) 0;">
+            <p style="color: var(--color-text-muted); font-style: italic; margin: 0;"><em>Expected format:</em> <code style="font-family: var(--font-mono); background: var(--color-bg-code); color: #CDD6F4; padding: 2px 6px; border-radius: 4px; font-size: var(--text-xs);">type(scope): description</code></p>
+          </div>
+        </div>
+      </div>
+
+      <p class="animate-in">Notice the <span class="term" data-definition="An interface in TypeScript is a blueprint that describes the shape of an object — what properties it has and what types those properties are. It is like a form template: it doesn't fill in the data, it just defines what fields exist.">interface</span> design: the bot builds a single <span class="term" data-definition="An array is an ordered list of items. Think of it like a numbered shopping list. In code, arrays are written with square brackets: [item1, item2, item3].">array</span> of text lines, then joins them all at the end. Each line is a piece of Markdown that GitHub knows how to render as headings, bold text, and bullet points.</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SCREEN 5 — Quiz
+         ═══════════════════════════════════════════════════════════ -->
+    <div class="screen" id="m4-screen-5">
+      <h3 class="screen-heading animate-in">Check Your Understanding</h3>
+
+      <div class="quiz-container animate-in" id="m4-quiz">
+
+        <!-- Q1 -->
+        <div class="quiz-question-block"
+             data-correct="a"
+             data-explanation-right="The linter calls <code>commit.message.split('\\n')[0]</code>, which grabs only the first line. Everything after the first line break is ignored."
+             data-explanation-wrong="The linter calls <code>commit.message.split('\\n')[0]</code>, which grabs only the first line &mdash; <code>feat(auth): add OAuth login</code>. The body text about Google and GitHub providers is never checked.">
+          <p class="quiz-question">A commit message is: <code>feat(auth): add OAuth login\n\nThis adds Google and GitHub OAuth providers</code>. What part does the linter actually check?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Only the first line: <code>feat(auth): add OAuth login</code>
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The entire message, including the body paragraph
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Only the type and scope: <code>feat(auth)</code>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="quiz-question-block"
+             data-correct="b"
+             data-explanation-right="Without the cache, every single PR would trigger a full disk read and config parse. At 100 PRs/hour, that is 100 redundant file loads instead of one. The cache makes all subsequent calls instant."
+             data-explanation-wrong="Without the cache, <code>getRules()</code> would call <code>load()</code> every time &mdash; loading and parsing the config file from disk 100 times per hour instead of once. All that repeated work wastes time and server resources.">
+          <p class="quiz-question">The bot processes 100 PRs per hour. The rules are loaded from disk each time. What would happen without the cache?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Nothing would change &mdash; loading files is always instant
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              It would load and parse the config file from disk 100 times instead of once &mdash; wasting time and resources
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The bot would crash after the first load
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="quiz-question-block"
+             data-correct="c"
+             data-explanation-right="The config file is where you customize the rules. You would add a <code>rules</code> property with a <code>type-enum</code> override that includes your new type alongside the existing ones."
+             data-explanation-wrong="The answer is <code>commitlint.config.js</code>. That is the config file where you <code>extends</code> the base rules and can override them. You would add a <code>rules</code> section with a <code>type-enum</code> override that adds 'experiment' to the allowed list.">
+          <p class="quiz-question">You want to add a new allowed commit type called <code>experiment</code>. Where do you make this change?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Inside <code>src/services/commit-linter.ts</code>, in the <code>lintCommits</code> function
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Inside <code>src/utils/format.ts</code>, in the <code>formatComment</code> function
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              In <code>commitlint.config.js</code> &mdash; add a rule override for <code>type-enum</code>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div style="display: flex; gap: var(--space-3); margin-top: var(--space-6);">
+          <button class="quiz-check-btn" onclick="checkQuiz('m4-quiz')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('m4-quiz')">Reset</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

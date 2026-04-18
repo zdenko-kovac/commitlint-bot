@@ -1,0 +1,330 @@
+<!-- ============================================================
+     MODULE 6 — HOW TO DEPLOY
+     background: var(--color-bg-warm) (even module from 1)
+     ============================================================ -->
+<section class="module" id="module-6" style="background: var(--color-bg-warm);">
+  <div class="module-content">
+
+    <!-- MODULE HEADER -->
+    <header class="module-header animate-in">
+      <span class="module-number">06</span>
+      <h2 class="module-title">How to Deploy</h2>
+      <p class="module-subtitle">From "I have the code" to "the bot is live on GitHub" &mdash; the practical, step-by-step path to running commitlint-bot in the real world.</p>
+    </header>
+
+    <!-- ============================================================
+         SCREEN 1 — YOU DON'T NEED A KUBERNETES CLUSTER
+         ============================================================ -->
+    <div class="screen" id="m6-screen-1">
+      <h3 class="screen-heading animate-in">You Don't Need a Kubernetes Cluster</h3>
+
+      <p class="animate-in">Good news: you do <strong>not</strong> need to be a DevOps engineer to run this bot. The <span class="term" data-definition="Helm is a package manager for Kubernetes. It uses template files (called charts) and a values.yaml file to configure deployments, so you can change settings without editing raw Kubernetes manifests.">Helm</span> charts and <span class="term" data-definition="Kubernetes (often shortened to K8s) is an open-source system for automating the deployment, scaling, and management of containerized applications. It decides how many copies of your app to run and where.">Kubernetes</span> configs in the <span class="term" data-definition="A repository (or repo) is a folder tracked by Git that contains all the project files and their full change history. It is where source code lives.">repository</span> are there for large organizations that already have that infrastructure.</p>
+
+      <p class="animate-in">For everyone else, there are much simpler options. Here are three tiers &mdash; pick the one that fits your situation.</p>
+
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in" style="--stagger-index: 0;">
+          <div class="pattern-icon" style="background: var(--color-success-light); color: var(--color-success);">&#x1F680;</div>
+          <div class="pattern-title">Free &amp; Easy: Platform-as-a-Service</div>
+          <p class="pattern-desc">Railway, Render, or Fly.io. Push your code, set 3 <span class="term" data-definition="An environment variable is a named value stored outside your code that configures how the app behaves. Secrets like API keys are passed as environment variables so they never appear in source code.">environment variables</span>, done. Best for personal use or small teams. Cost: free tier or ~$5/month.</p>
+        </div>
+        <div class="pattern-card animate-in" style="--stagger-index: 1;">
+          <div class="pattern-icon" style="background: var(--color-info-light); color: var(--color-info);">&#x1F5A5;</div>
+          <div class="pattern-title">Medium: Docker on a Cloud VM</div>
+          <p class="pattern-desc">DigitalOcean Droplet, AWS Lightsail, or Hetzner. Run <code>docker build</code> + <code>docker run</code> with your <span class="term" data-definition="A Dockerfile is a text file containing step-by-step instructions for building a Docker image. Each line describes one layer &mdash; install dependencies, copy source code, compile, etc.">Dockerfile</span>. Best for teams that want more control. Cost: ~$5&ndash;10/month.</p>
+        </div>
+        <div class="pattern-card animate-in" style="--stagger-index: 2;">
+          <div class="pattern-icon" style="background: var(--color-accent-light); color: var(--color-accent);">&#x2699;</div>
+          <div class="pattern-title">Advanced: Kubernetes with Helm</div>
+          <p class="pattern-desc">The full setup from the repo. <span class="term" data-definition="Auto-scaling automatically adjusts the number of running replicas based on real-time metrics like CPU usage. When load increases, more replicas spin up; when it drops, extras are removed.">Auto-scaling</span> (2&ndash;10 replicas), health checks, high availability. Best for organizations with existing K8s infrastructure. Cost: $50+/month.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#x2708;</span>
+        <div class="callout-content">
+          <span class="callout-title">Start simple, scale later</span>
+          <p>The right <span class="term" data-definition="Deployment is the process of taking your application from source code on your computer and making it available on a server so that users (or in this case, GitHub) can reach it over the internet.">deployment</span> choice depends on your scale. A solo developer checking 10 PRs a day does not need Kubernetes &mdash; that is like renting a 747 to fly across town. Start simple. You can always upgrade later.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 2 — STEP 1: REGISTER A GITHUB APP
+         ============================================================ -->
+    <div class="screen" id="m6-screen-2">
+      <h3 class="screen-heading animate-in">Step 1 &mdash; Register a GitHub App</h3>
+
+      <p class="animate-in">Before you <span class="term" data-definition="To deploy means to take your application from source code on your computer and make it available on a server so that users (or GitHub) can reach it over the internet.">deploy</span> anything, you need to register a <span class="term" data-definition="A GitHub App is an automated program that integrates with GitHub. It can listen for events (like new PRs), read repository data, and take actions (like posting comments) &mdash; all without a human clicking anything.">GitHub App</span>. This tells GitHub who your bot is, what it is allowed to do, and where to send notifications.</p>
+
+      <div class="step-cards stagger-children">
+        <div class="step-card animate-in" style="--stagger-index: 0;">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Go to the registration page</strong>
+            <p>Visit <code>github.com/settings/apps/new</code> (for a personal app) or your organization's settings page (for org-wide use).</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 1;">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Fill in the basics</strong>
+            <p>Give it a name (like &ldquo;commitlint-bot&rdquo;) and a homepage URL (your repo URL works fine).</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 2;">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Set the Webhook URL</strong>
+            <p>Enter your future server address followed by <code>/api/github/webhooks</code>. This is the <span class="term" data-definition="A webhook URL is the specific internet address where GitHub sends event notifications. When something happens (like a PR being opened), GitHub posts data to this URL so your server can react.">webhook URL</span> &mdash; the address where GitHub will send event notifications. You will update this later once you know your deployment URL.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 3;">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <strong>Configure permissions</strong>
+            <p>Under Permissions, enable: <strong>Checks</strong> (read &amp; write), <strong>Pull Requests</strong> (read &amp; write), <strong>Contents</strong> (read-only), <strong>Metadata</strong> (read-only). These are the minimum the bot needs.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 4;">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <strong>Subscribe to events</strong>
+            <p>Under Events, check the <strong>Pull Request</strong> box. This tells GitHub to send a <span class="term" data-definition="A webhook is an automatic notification. When something happens on GitHub (like a PR being opened), GitHub sends a small data package to a URL you configure &mdash; like a text alert for your server.">webhook</span> every time a PR is opened or updated.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 5;">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <strong>Create the app and note the App ID</strong>
+            <p>Click &ldquo;Create GitHub App.&rdquo; The next page shows your <strong>App ID</strong> &mdash; a number like <code>123456</code>. Write it down. You will need it as an environment variable.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 6;">
+          <div class="step-num">7</div>
+          <div class="step-body">
+            <strong>Generate a private key</strong>
+            <p>Scroll down and click &ldquo;Generate a private key.&rdquo; Your browser downloads a <span class="term" data-definition="A .pem file is a text file containing a cryptographic private key encoded in a standard format. It is used to prove the identity of your GitHub App when making API requests."><code>.pem</code> file</span> &mdash; this is your <span class="term" data-definition="A private key is a secret cryptographic file that proves your identity. It works with a matching public key &mdash; like a unique fingerprint only you possess. Anyone with your private key can impersonate you.">private key</span>. Download it and keep it safe.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 7;">
+          <div class="step-num">8</div>
+          <div class="step-body">
+            <strong>Set a webhook secret</strong>
+            <p>Choose a random string (a password generator works great) and paste it into the Webhook Secret field. This shared secret proves that incoming webhooks are really from GitHub, not an impersonator.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#x1F511;</span>
+        <div class="callout-content">
+          <span class="callout-title">Guard the private key</span>
+          <p>The private key is like a fingerprint &mdash; it proves to GitHub that API requests are really coming from your app, not an impersonator. Never commit it to your repo or share it publicly. If it leaks, revoke it immediately and generate a new one.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 3 — STEP 2: DEPLOY (THE EASY WAY)
+         ============================================================ -->
+    <div class="screen" id="m6-screen-3">
+      <h3 class="screen-heading animate-in">Step 2 &mdash; Deploy (The Easy Way)</h3>
+
+      <p class="animate-in">The simplest path is a <span class="term" data-definition="PaaS (Platform as a Service) is a cloud service that handles servers, networking, and deployment for you. You push your code, set a few settings, and the platform runs it. Examples include Railway, Render, and Fly.io.">PaaS</span> like Railway. You do not need to manage servers, install Docker, or configure anything beyond the basics.</p>
+
+      <div class="step-cards stagger-children">
+        <div class="step-card animate-in" style="--stagger-index: 0;">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Push your code to GitHub</strong>
+            <p>Make sure the commitlint-bot source code is in a GitHub repository. Railway will pull it from there.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 1;">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Sign up and connect</strong>
+            <p>Go to <code>railway.app</code>, sign up, and connect your GitHub account. This lets Railway access your repos.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 2;">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Create a new project from your repo</strong>
+            <p>Click &ldquo;New Project,&rdquo; select your commitlint-bot repository, and Railway will start setting it up.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 3;">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <strong>Add your environment variables</strong>
+            <p>In the Railway dashboard, add three variables: <code>APP_ID</code> (from Step 1), <code>PRIVATE_KEY</code> (paste the full contents of your .pem file), and <code>WEBHOOK_SECRET</code> (the random string you chose).</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 4;">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <strong>Railway builds automatically</strong>
+            <p>Railway detects the Dockerfile in your repo and builds the app. No extra configuration needed &mdash; it runs on port 3000 by default.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 5;">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <strong>Copy your public URL</strong>
+            <p>Once deployed, Railway gives you a public URL (something like <code>commitlint-bot-production.up.railway.app</code>). Copy it.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 6;">
+          <div class="step-num">7</div>
+          <div class="step-body">
+            <strong>Update the webhook URL</strong>
+            <p>Go back to your GitHub App settings and update the Webhook URL to: <code>https://your-railway-url/api/github/webhooks</code>. Now GitHub knows where to send notifications.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#x1F504;</span>
+        <div class="callout-content">
+          <span class="callout-title">Same steps, different platforms</span>
+          <p>Render and Fly.io work almost identically &mdash; push code, set env vars, get a URL. The core steps are the same on any platform. Pick whichever one you prefer or already have an account with.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 4 — STEP 3: INSTALL AND TEST
+         ============================================================ -->
+    <div class="screen" id="m6-screen-4">
+      <h3 class="screen-heading animate-in">Step 3 &mdash; Install and Test</h3>
+
+      <p class="animate-in">Your bot is deployed and GitHub knows where to find it. Now you need to install it on the repositories you want to monitor, and verify everything works.</p>
+
+      <div class="step-cards stagger-children">
+        <div class="step-card animate-in" style="--stagger-index: 0;">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Install the app</strong>
+            <p>In your GitHub App settings, click &ldquo;Install App&rdquo; in the sidebar. Choose which repositories (or the whole organization) the bot should monitor.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 1;">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Open a test pull request</strong>
+            <p>Create a branch, add a commit with a deliberately bad message (like <code>testing stuff</code>), and open a PR.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 2;">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Watch the bot respond</strong>
+            <p>Within seconds, the bot should post a comment listing the violations and set a failing check status on your PR.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in" style="--stagger-index: 3;">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <strong>Fix and verify</strong>
+            <p>Push a new commit with a proper message (like <code>fix: correct the commit format</code>). The bot updates its comment and the check turns green.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#x1F6E0;</span>
+        <div class="callout-content">
+          <span class="callout-title">Troubleshooting checklist</span>
+          <p>If the bot does not respond, check three things: (1) Is the webhook URL correct and reachable from the internet? (2) Are the environment variables set correctly on your deployment platform? (3) Does the GitHub App have the right permissions? These three cover 95% of setup issues.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 5 — QUIZ
+         ============================================================ -->
+    <div class="screen" id="m6-screen-5">
+      <h3 class="screen-heading animate-in">Check Your Understanding</h3>
+
+      <div class="quiz-container animate-in" id="quiz-module6">
+
+        <!-- QUESTION 1 -->
+        <div class="quiz-question-block"
+             data-correct="b"
+             data-explanation-right="If the app logs show no incoming requests, GitHub is not reaching your server. The most common cause is the Webhook URL in your GitHub App settings not matching your actual deployment URL. Update it to point to your Railway URL + <code>/api/github/webhooks</code>."
+             data-explanation-wrong="The logs showing no incoming requests means GitHub cannot find your server. This points to the Webhook URL &mdash; if it does not match your Railway deployment URL, GitHub has nowhere to send the notifications. Double-check the URL in your GitHub App settings.">
+          <p class="quiz-question">1. You deployed the bot to Railway but it is not responding to PRs. The app logs show no incoming requests. What is most likely wrong?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The Dockerfile has a bug and the app is not running
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The Webhook URL in your GitHub App settings does not point to your Railway deployment URL
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Railway does not support Node.js applications
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- QUESTION 2 -->
+        <div class="quiz-question-block"
+             data-correct="a"
+             data-explanation-right="A platform like Railway or Render is the right call. Push the code, set three environment variables, and the bot is live. Kubernetes would be massive overkill for a 5-person team with no DevOps experience."
+             data-explanation-wrong="For a small team with no DevOps background, a PaaS like Railway or Render is the best fit. It handles servers, builds, and networking automatically. Kubernetes requires significant infrastructure knowledge and would be overkill at this scale.">
+          <p class="quiz-question">2. A colleague wants to run commitlint-bot for their 5-person startup. They have no DevOps experience. Which deployment option would you recommend?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              A platform like Railway or Render &mdash; push code, set env vars, done
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Kubernetes with the included Helm charts for maximum reliability
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              A Docker container on a self-managed Linux server
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- QUESTION 3 -->
+        <div class="quiz-question-block"
+             data-correct="c"
+             data-explanation-right="A leaked private key is a compromised identity. Even if you delete the commit, the key is in the Git history and potentially cached by anyone who pulled the repo. You must revoke the old key immediately in your GitHub App settings and generate a fresh one."
+             data-explanation-wrong="Deleting the commit or making the repo private is not enough &mdash; the key is already in the Git history and may have been copied. The only safe response is to revoke the compromised key in your GitHub App settings and generate a brand-new one.">
+          <p class="quiz-question">3. You accidentally committed your <code>.pem</code> private key file to the repo and pushed it. What should you do?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Delete the file in a new commit and push again &mdash; the old commit will be buried in history
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Make the repository private so nobody can see the key
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Immediately revoke the key in your GitHub App settings and generate a new one &mdash; the old key is compromised
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div style="display: flex; gap: var(--space-3); margin-top: var(--space-6);">
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module6')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module6')">Reset</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

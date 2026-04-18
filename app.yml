@@ -1,0 +1,14 @@
+name: commitlint-bot
+description: Enforces conventional commit messages on pull requests
+url: https://github.com/your-org/commitlint-bot
+hook_attributes:
+  url: https://commitlint-bot.your-domain.com/api/github/webhooks
+redirect_url: https://commitlint-bot.your-domain.com/probot/setup
+public: false
+default_events:
+  - pull_request
+default_permissions:
+  checks: write
+  pull_requests: write
+  contents: read
+  metadata: read

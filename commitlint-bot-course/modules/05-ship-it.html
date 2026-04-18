@@ -1,0 +1,313 @@
+<!-- ============================================================
+     MODULE 5 — SHIP IT
+     background: var(--color-bg) (even module)
+     ============================================================ -->
+<section class="module" id="module-5" style="background: var(--color-bg);">
+  <div class="module-content">
+
+    <!-- MODULE HEADER -->
+    <header class="module-header animate-in">
+      <span class="module-number">05</span>
+      <h2 class="module-title">Ship It</h2>
+      <p class="module-subtitle">From source code on your laptop to a running app in the cloud &mdash; packaging, security, and scaling.</p>
+    </header>
+
+    <!-- ============================================================
+         SCREEN 1 — THE TWO-STAGE BUILD
+         ============================================================ -->
+    <div class="screen" id="screen-5-1">
+      <h3 class="screen-heading animate-in">The Two-Stage Build</h3>
+
+      <p class="animate-in">Building this <span class="term" data-definition="A Docker image is a read-only template containing everything needed to run an application &mdash; code, runtime, libraries, and settings. Think of it as a snapshot of a fully configured computer.">Docker image</span> is like packing for a trip using two suitcases. The first suitcase (the <span class="term" data-definition="A multi-stage build is a Docker technique that uses multiple FROM statements. Each stage can copy artifacts from a previous stage, letting you discard build tools and keep only what the app needs to run.">multi-stage build</span>&rsquo;s &ldquo;builder&rdquo; stage) contains everything you need to prepare &mdash; your tools, your TypeScript source code, and the compiler.</p>
+
+      <p class="animate-in">You unpack it, compile the code, and get the final JavaScript. Then you pack a <strong>second, smaller suitcase</strong> with only the essentials for the trip &mdash; the compiled code, production dependencies, and nothing else. The first suitcase stays home.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">Dockerfile</span>
+<code><span class="code-line"><span class="code-keyword">FROM</span> <span class="code-string">node:20-alpine</span> <span class="code-keyword">AS</span> <span class="code-function">builder</span></span>
+<span class="code-line"><span class="code-keyword">WORKDIR</span> <span class="code-string">/app</span></span>
+<span class="code-line"><span class="code-keyword">COPY</span> <span class="code-string">package.json</span> <span class="code-string">package-lock.json</span> <span class="code-string">./</span></span>
+<span class="code-line"><span class="code-keyword">RUN</span> <span class="code-function">npm ci</span></span>
+<span class="code-line"><span class="code-keyword">COPY</span> <span class="code-string">tsconfig.json</span> <span class="code-string">commitlint.config.js</span> <span class="code-string">./</span></span>
+<span class="code-line"><span class="code-keyword">COPY</span> <span class="code-string">src/</span> <span class="code-string">src/</span></span>
+<span class="code-line"><span class="code-keyword">RUN</span> <span class="code-function">npm run build</span></span></code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Start with a lightweight Linux + Node.js 20 base. Name this stage &ldquo;builder&rdquo;.</div>
+            <div class="tl">Create a folder called <code>/app</code> and move into it.</div>
+            <div class="tl">Copy the dependency manifests first (so Docker can cache this layer).</div>
+            <div class="tl">Install every dependency listed &mdash; exact versions only.</div>
+            <div class="tl">Copy the TypeScript config and commitlint rules.</div>
+            <div class="tl">Copy the TypeScript source code into the stage.</div>
+            <div class="tl">Compile TypeScript to JavaScript. The output lands in <code>dist/</code>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#x1F4E6;</span>
+        <div class="callout-content">
+          <span class="callout-title">Why two stages?</span>
+          <p>The TypeScript compiler, dev dependencies, and source files are only needed during the build. Leaving them out of the final <span class="term" data-definition="A container is a lightweight, isolated process that runs from an image. It shares the host OS kernel but has its own filesystem, network, and process space &mdash; like a mini virtual machine, but much faster.">container</span> makes it smaller, faster to deploy, and harder to attack.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 2 — SECURITY BY DEFAULT
+         ============================================================ -->
+    <div class="screen" id="screen-5-2">
+      <h3 class="screen-heading animate-in">Security by Default</h3>
+
+      <p class="animate-in">The second stage is the suitcase that actually goes on the trip. It starts fresh &mdash; no compiler, no dev tools &mdash; and layers on only what the app needs to run.</p>
+
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">Dockerfile (stage 2)</span>
+<code><span class="code-line"><span class="code-keyword">FROM</span> <span class="code-string">node:20-alpine</span></span>
+<span class="code-line"><span class="code-keyword">RUN</span> <span class="code-function">addgroup</span> <span class="code-string">-S appgroup</span> && <span class="code-function">adduser</span> <span class="code-string">-S appuser -G appgroup</span></span>
+<span class="code-line"><span class="code-keyword">WORKDIR</span> <span class="code-string">/app</span></span>
+<span class="code-line"><span class="code-keyword">COPY</span> <span class="code-string">package.json</span> <span class="code-string">package-lock.json</span> <span class="code-string">./</span></span>
+<span class="code-line"><span class="code-keyword">RUN</span> <span class="code-function">npm ci</span> <span class="code-property">--omit=dev</span> && <span class="code-function">npm cache clean</span> <span class="code-property">--force</span></span>
+<span class="code-line"><span class="code-keyword">COPY</span> <span class="code-property">--from=builder</span> <span class="code-string">/app/dist/</span> <span class="code-string">dist/</span></span>
+<span class="code-line"><span class="code-keyword">COPY</span> <span class="code-string">commitlint.config.js</span> <span class="code-string">./</span></span>
+<span class="code-line"><span class="code-keyword">USER</span> <span class="code-string">appuser</span></span>
+<span class="code-line"><span class="code-keyword">EXPOSE</span> <span class="code-number">3000</span></span></code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">Plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Start a brand-new, clean <span class="term" data-definition="Alpine Linux is a minimal Linux distribution that weighs only ~5 MB. Docker images based on Alpine are much smaller than those based on Ubuntu or Debian, reducing download time and attack surface.">Alpine Linux</span> base (no builder baggage).</div>
+            <div class="tl">Create a <span class="term" data-definition="A non-root user is any user account that does not have administrator (root) privileges. Running apps as non-root limits the damage an attacker can do if they break in.">non-root user</span> called &ldquo;appuser&rdquo; in a group called &ldquo;appgroup&rdquo;.</div>
+            <div class="tl">Set up the working directory again.</div>
+            <div class="tl">Copy dependency manifests into the new stage.</div>
+            <div class="tl">Install <em>only</em> production dependencies, then delete the npm cache.</div>
+            <div class="tl">Grab the compiled JavaScript from the builder stage &mdash; the only thing we keep.</div>
+            <div class="tl">Copy the commitlint rule configuration file.</div>
+            <div class="tl">Switch to the unprivileged user from now on.</div>
+            <div class="tl">Tell <span class="term" data-definition="Docker is a platform for building, shipping, and running applications inside containers. It packages your app and its dependencies into a portable unit that runs the same way everywhere.">Docker</span> this container listens on port 3000.</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="animate-in">Three security practices are baked right into this file:</p>
+
+      <div class="step-cards stagger-children">
+        <div class="step-card animate-in">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Non-root user</strong>
+            <p>The app runs as <code>appuser</code>, not as the administrator. If someone breaks in, they have guest-level access &mdash; they cannot install software or read other containers' data.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Minimal image</strong>
+            <p>Alpine Linux is a tiny operating system (~5 MB). Less code installed means fewer potential vulnerabilities for attackers to exploit.</p>
+          </div>
+        </div>
+        <div class="step-card animate-in">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Production-only dependencies</strong>
+            <p>The flag <code>--omit=dev</code> skips testing tools, linters, and compilers. These tools could be attack surfaces if left in the final image.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#x1F511;</span>
+        <div class="callout-content">
+          <span class="callout-title">Guest pass, not master key</span>
+          <p>Running as a non-root user is like giving someone a guest pass instead of the master key. Even if an attacker breaks into the container, they can only do what a guest can do &mdash; not format the hard drive.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 3 — THE PERMISSION PASSPORT
+         ============================================================ -->
+    <div class="screen" id="screen-5-3">
+      <h3 class="screen-heading animate-in">The Permission Passport</h3>
+
+      <p class="animate-in">Every GitHub App must declare exactly what it can do. The <code>app.yml</code> manifest is the bot's passport &mdash; it lists the permissions and events the bot needs.</p>
+
+      <h4 class="animate-in" style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-3);margin-top:var(--space-6);">Permissions</h4>
+
+      <div class="badge-list stagger-children">
+        <div class="badge-item animate-in">
+          <span class="badge-code">checks: write</span>
+          <span class="badge-desc">Create and update check runs (the pass/fail badges on PRs)</span>
+        </div>
+        <div class="badge-item animate-in">
+          <span class="badge-code">pull_requests: write</span>
+          <span class="badge-desc">Post and edit comments on pull requests</span>
+        </div>
+        <div class="badge-item animate-in">
+          <span class="badge-code">contents: read</span>
+          <span class="badge-desc">Read commit messages from the repository</span>
+        </div>
+        <div class="badge-item animate-in">
+          <span class="badge-code">metadata: read</span>
+          <span class="badge-desc">Read basic repo info (required for all GitHub Apps)</span>
+        </div>
+      </div>
+
+      <h4 class="animate-in" style="font-family:var(--font-display);font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-3);margin-top:var(--space-8);">Secrets</h4>
+
+      <p class="animate-in">The <code>.env.example</code> file lists the <span class="term" data-definition="An environment variable is a named value stored outside your code that configures how the app behaves. Secrets like API keys are passed as environment variables so they never appear in source code.">environment variables</span> the bot needs at runtime. None of these should ever be committed to source control.</p>
+
+      <div class="badge-list stagger-children">
+        <div class="badge-item animate-in">
+          <span class="badge-code">APP_ID</span>
+          <span class="badge-desc">The unique ID GitHub assigns to your app</span>
+        </div>
+        <div class="badge-item animate-in">
+          <span class="badge-code">PRIVATE_KEY_PATH</span>
+          <span class="badge-desc">A cryptographic <span class="term" data-definition="A private key is a secret cryptographic file that proves your identity. It works with a matching public key &mdash; like a unique fingerprint only you possess. Anyone with your private key can impersonate you.">private key</span> that proves you are the app (like a fingerprint)</span>
+        </div>
+        <div class="badge-item animate-in">
+          <span class="badge-code">WEBHOOK_SECRET</span>
+          <span class="badge-desc">A shared password between GitHub and your server to verify <span class="term" data-definition="A webhook secret is a shared password that GitHub and your server both know. GitHub signs every webhook payload with it, and your server checks the signature to confirm the request really came from GitHub.">webhook secret</span> payloads</span>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#x1F6E1;</span>
+        <div class="callout-content">
+          <span class="callout-title">Least privilege</span>
+          <p>The principle of least privilege &mdash; only requesting the minimum permissions needed &mdash; is a cornerstone of security. This bot only asks for what it needs: read commits, write checks, write comments. Nothing else.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 4 — SCALING UP
+         ============================================================ -->
+    <div class="screen" id="screen-5-4">
+      <h3 class="screen-heading animate-in">Scaling Up</h3>
+
+      <p class="animate-in"><span class="term" data-definition="Kubernetes (often shortened to K8s) is an open-source system for automating the deployment, scaling, and management of containerized applications. It decides how many copies of your app to run and where.">Kubernetes</span> is like a hotel concierge. It makes sure enough rooms (<span class="term" data-definition="A replica is one running copy of your application. Multiple replicas handle more traffic and provide redundancy &mdash; if one crashes, the others keep serving requests.">replicas</span>) are available for guests (incoming webhooks), checks that each room is in working order (<span class="term" data-definition="A health check (or health probe) is a periodic test that Kubernetes runs to confirm your application is alive and responding. If the check fails, Kubernetes restarts the container automatically.">health probes</span>), and adds or removes rooms as demand changes (<span class="term" data-definition="Auto-scaling automatically adjusts the number of running replicas based on real-time metrics like CPU usage. When load increases, more replicas spin up; when it drops, extras are removed.">auto-scaling</span>).</p>
+
+      <p class="animate-in">The <span class="term" data-definition="Helm is a package manager for Kubernetes. It uses template files (called charts) and a values.yaml file to configure deployments, so you can change settings without editing raw Kubernetes manifests.">Helm</span> chart for commitlint-bot configures all of this:</p>
+
+      <div class="pattern-cards stagger-children">
+        <div class="pattern-card animate-in">
+          <div class="pattern-icon" style="background:var(--color-accent-light);color:var(--color-accent);">&#x2194;</div>
+          <div class="pattern-title">Auto-scaling</div>
+          <p class="pattern-desc">2&ndash;10 <span class="term" data-definition="A pod is the smallest deployable unit in Kubernetes. It wraps one or more containers and shares their network and storage. In most cases, one pod = one replica of your app.">replicas</span> based on <span class="term" data-definition="CPU (Central Processing Unit) and memory limits define the maximum compute resources a container can use. They prevent one container from starving others on the same machine.">CPU</span> usage. When average CPU exceeds 70%, Kubernetes spins up more copies.</p>
+        </div>
+        <div class="pattern-card animate-in">
+          <div class="pattern-icon" style="background:var(--color-success-light);color:var(--color-success);">&#x1F3E5;</div>
+          <div class="pattern-title">Health Checks</div>
+          <p class="pattern-desc">The server is pinged every 30 seconds at <code>/probot</code>. If it fails 3 times in a row, Kubernetes restarts the <span class="term" data-definition="A pod is the smallest deployable unit in Kubernetes. It wraps one or more containers and shares their network and storage. In most cases, one pod = one replica of your app.">pod</span>.</p>
+        </div>
+        <div class="pattern-card animate-in">
+          <div class="pattern-icon" style="background:var(--color-info-light);color:var(--color-info);">&#x1F512;</div>
+          <div class="pattern-title"><span class="term" data-definition="TLS (Transport Layer Security) is the protocol behind HTTPS. It encrypts data in transit so that no one between the browser and the server can read or tamper with it. Certificates are auto-renewed so encryption never lapses.">TLS</span> Encryption</div>
+          <p class="pattern-desc">All traffic is encrypted via HTTPS with auto-renewed certificates. The <span class="term" data-definition="An ingress is a Kubernetes resource that manages external access to services, typically HTTP/HTTPS. It acts as the front door, routing incoming requests to the correct internal service.">ingress</span> handles termination.</p>
+        </div>
+        <div class="pattern-card animate-in">
+          <div class="pattern-icon" style="background:var(--color-error-light);color:var(--color-error);">&#x1F4CA;</div>
+          <div class="pattern-title">Resource Limits</div>
+          <p class="pattern-desc">Each instance gets max 500m CPU and 256Mi <span class="term" data-definition="Memory limits define the maximum RAM a container can use. If the container exceeds its limit, Kubernetes kills it and restarts it automatically.">memory</span>. This prevents one runaway pod from starving the rest of the cluster.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#x1F3E8;</span>
+        <div class="callout-content">
+          <span class="callout-title">The hotel analogy</span>
+          <p>On a quiet Monday, two rooms (replicas) handle all the guests. During a company hackathon, the concierge (Kubernetes) opens up to ten rooms. Each room is checked every 30 seconds &mdash; if the lights are off, the concierge sends maintenance (restarts the pod).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         SCREEN 5 — QUIZ
+         ============================================================ -->
+    <div class="screen" id="screen-5-5">
+      <h3 class="screen-heading animate-in">Check Your Understanding</h3>
+
+      <div class="quiz-container animate-in" id="quiz-5">
+
+        <!-- QUESTION 1 -->
+        <div class="quiz-question-block"
+             data-correct="a"
+             data-explanation-right="Multi-stage builds let you compile in one stage and ship only the compiled output. The compiler, source files, and dev dependencies stay behind &mdash; dramatically shrinking the final image."
+             data-explanation-wrong="The key is multi-stage builds. The builder stage compiles the code, and the final stage copies only the compiled JavaScript and production dependencies. Everything else &mdash; the compiler, TypeScript source, dev tools &mdash; is left behind.">
+          <div class="quiz-question">Your Docker image is 800 MB. What should you look at to reduce its size?</div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Check if you are using multi-stage builds &mdash; the builder tools should not be in the final image
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Delete the <code>node_modules</code> folder before deploying
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Compress the Docker image with gzip after building it
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- QUESTION 2 -->
+        <div class="quiz-question-block"
+             data-correct="b"
+             data-explanation-right="The app.yml manifest declares the bot's permissions. If &lsquo;checks: write&rsquo; is missing, GitHub will deny the bot's attempts to create check runs, resulting in permission errors."
+             data-explanation-wrong="The app.yml permissions control what the bot can do. &lsquo;Permission denied&rsquo; errors in production usually mean the manifest is missing a required permission like checks:write or pull_requests:write.">
+          <div class="quiz-question">The bot works in development but gets &ldquo;permission denied&rdquo; errors in production. What might be wrong?</div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The Docker container is running as root instead of appuser
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The app.yml permissions &mdash; the bot might be missing a required permission like <code>checks: write</code>
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The TLS certificate has expired on the ingress
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- QUESTION 3 -->
+        <div class="quiz-question-block"
+             data-correct="c"
+             data-explanation-right="Auto-scaling monitors CPU usage across all replicas. When it exceeds the 70% threshold, Kubernetes automatically spins up more pods (up to 10) to handle the extra load."
+             data-explanation-wrong="When traffic spikes, you need more copies of the app to handle requests. Auto-scaling watches CPU usage and adds replicas (up to 10) when average CPU passes 70%, then removes them when load drops.">
+          <div class="quiz-question">Traffic to your bot spikes during a company hackathon. You see &ldquo;connection refused&rdquo; errors. What Kubernetes feature handles this?</div>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Health probes &mdash; they restart unhealthy pods
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Resource limits &mdash; increase the CPU and memory caps
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Auto-scaling &mdash; it should spin up more replicas when CPU exceeds 70%
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <button class="quiz-check-btn" onclick="checkQuiz('quiz-5')">Check Answers</button>
+        <button class="quiz-reset-btn" onclick="resetQuiz('quiz-5')">Reset</button>
+      </div>
+    </div>
+
+  </div>
+</section>

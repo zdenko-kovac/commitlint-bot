@@ -1,0 +1,6 @@
+apiVersion: v2
+name: commitlint-bot
+description: Probot GitHub App enforcing conventional commits
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

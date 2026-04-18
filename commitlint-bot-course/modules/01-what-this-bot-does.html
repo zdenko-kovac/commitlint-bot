@@ -1,0 +1,293 @@
+<!-- ============================================================
+     MODULE 1 — What This Bot Does
+     Background: var(--color-bg) (even module)
+     ============================================================ -->
+<section class="module" id="module-1" style="background: var(--color-bg);">
+  <div class="module-content">
+
+    <!-- Module Header -->
+    <header class="module-header animate-in">
+      <span class="module-number">01</span>
+      <h2 class="module-title">What This Bot Does</h2>
+      <p class="module-subtitle">The invisible quality gate that checks every pull request before humans even look at it.</p>
+    </header>
+
+    <!-- ──────────────────────────────────────────────────────────
+         SCREEN 1 — The Hook
+         ────────────────────────────────────────────────────────── -->
+    <div class="screen" id="m1-screen-1">
+      <h3 class="screen-heading animate-in">The Experience</h3>
+
+      <p class="animate-in">
+        Imagine you open a <span class="term" data-definition="A pull request (PR) is a proposal to merge code changes from one branch into another. It lets teammates review your work before it becomes part of the main project.">pull request</span> on GitHub.
+        Within seconds, a comment appears telling you your <span class="term" data-definition="A commit is a saved snapshot of your code changes. Each commit has a message describing what changed and why.">commit</span> messages don't follow the rules.
+        That's <strong>commitlint-bot</strong>.
+      </p>
+
+      <p class="animate-in">
+        It's a <span class="term" data-definition="A GitHub App is an automated program that integrates with GitHub. It can listen for events (like new PRs), read repository data, and take actions (like posting comments) — all without a human clicking anything.">GitHub App</span> that automatically inspects every commit message on your PR and tells you whether they pass or fail a set of formatting rules.
+        No human has to remember to check. The bot does it instantly, every time.
+      </p>
+
+      <!-- Flow Diagram -->
+      <div class="flow-steps animate-in" style="justify-content: center;">
+        <div class="flow-step">
+          <div class="flow-step-num">1</div>
+          <p>Developer pushes code</p>
+        </div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-step">
+          <div class="flow-step-num">2</div>
+          <p>PR is opened or updated</p>
+        </div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-step">
+          <div class="flow-step-num">3</div>
+          <p>Bot activates automatically</p>
+        </div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-step">
+          <div class="flow-step-num">4</div>
+          <p>Comment &amp; status badge appear</p>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#9432;</span>
+        <div class="callout-content">
+          <span class="callout-title">How does it know?</span>
+          <p>
+            GitHub sends a <span class="term" data-definition="A webhook is an automatic notification. When something happens on GitHub (like a PR being opened), GitHub sends a small data package to a URL you configure — like a text alert for your server.">webhook</span> — a real-time notification — to the bot every time a PR is opened or updated.
+            The bot doesn't poll or wait. It reacts the moment something happens.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────────────────────
+         SCREEN 2 — What are Conventional Commits?
+         ────────────────────────────────────────────────────────── -->
+    <div class="screen" id="m1-screen-2">
+      <h3 class="screen-heading animate-in">What Are Conventional Commits?</h3>
+
+      <p class="animate-in">
+        <span class="term" data-definition="Conventional Commits is a specification for writing commit messages in a structured format. It uses prefixes like feat:, fix:, and chore: so that humans and tools can instantly understand what a change does.">Conventional commits</span> are a simple naming convention for commit messages.
+        Every message starts with a <strong>type</strong> (like <code>feat</code> or <code>fix</code>), an optional scope in parentheses, and then a colon followed by a short description.
+      </p>
+
+      <p class="animate-in">
+        Think of it like standardized labels on packages at a warehouse.
+        Anyone — human or machine — can instantly know what changed and why, without opening the box.
+      </p>
+
+      <!-- Good examples -->
+      <h4 class="animate-in" style="font-family: var(--font-display); font-weight: 600; color: var(--color-success); margin-bottom: var(--space-2); margin-top: var(--space-6);">Good commit messages</h4>
+      <div class="badge-list animate-in stagger-children">
+        <div class="badge-item animate-in" style="--stagger-index: 0; border-left: 3px solid var(--color-success);">
+          <span class="badge-code" style="color: #A6E3A1;">feat(auth): add login endpoint</span>
+          <span class="badge-desc">New feature, scoped to the auth module</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index: 1; border-left: 3px solid var(--color-success);">
+          <span class="badge-code" style="color: #A6E3A1;">fix: resolve null pointer in search</span>
+          <span class="badge-desc">Bug fix, no specific scope needed</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index: 2; border-left: 3px solid var(--color-success);">
+          <span class="badge-code" style="color: #A6E3A1;">chore: update dependencies</span>
+          <span class="badge-desc">Maintenance task, not a feature or fix</span>
+        </div>
+      </div>
+
+      <!-- Bad examples -->
+      <h4 class="animate-in" style="font-family: var(--font-display); font-weight: 600; color: var(--color-error); margin-bottom: var(--space-2); margin-top: var(--space-6);">Bad commit messages</h4>
+      <div class="badge-list animate-in stagger-children">
+        <div class="badge-item animate-in" style="--stagger-index: 0; border-left: 3px solid var(--color-error);">
+          <span class="badge-code" style="color: #F38BA8;">added some stuff</span>
+          <span class="badge-desc">No type prefix, vague description</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index: 1; border-left: 3px solid var(--color-error);">
+          <span class="badge-code" style="color: #F38BA8;">WIP</span>
+          <span class="badge-desc">Tells nobody anything — what work? What's in progress?</span>
+        </div>
+        <div class="badge-item animate-in" style="--stagger-index: 2; border-left: 3px solid var(--color-error);">
+          <span class="badge-code" style="color: #F38BA8;">fixed it</span>
+          <span class="badge-desc">Fixed what? No type, no context, no clarity</span>
+        </div>
+      </div>
+
+      <!-- Aha callout -->
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#128161;</span>
+        <div class="callout-content">
+          <span class="callout-title">The "aha" moment</span>
+          <p>
+            Conventional commits are like standardized labels on packages — they let anyone (human or machine) instantly know <em>what changed</em> and <em>why</em>.
+            Automated tools can use them to generate changelogs, decide version bumps, and enforce quality gates. That's exactly what commitlint-bot does.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────────────────────
+         SCREEN 3 — The Entry Point
+         ────────────────────────────────────────────────────────── -->
+    <div class="screen" id="m1-screen-3">
+      <h3 class="screen-heading animate-in">The Entry Point</h3>
+
+      <p class="animate-in">
+        Every app has a starting point — the very first file that runs.
+        In this codebase, the <span class="term" data-definition="The entry point is the first file or function that runs when an application starts. Everything else flows from here. It's the front door of the codebase.">entry point</span> is <code>src/index.ts</code>.
+        It's surprisingly small.
+      </p>
+
+      <p class="animate-in">
+        The bot is built with <span class="term" data-definition="Probot is a framework (a toolkit) for building GitHub Apps in Node.js. It handles all the plumbing — receiving webhooks, authenticating with GitHub — so you can focus on your bot's logic.">Probot</span>, a framework that takes care of all the plumbing for receiving GitHub notifications and authenticating with the API.
+        All this code has to do is say: "when <em>this</em> happens, run <em>that</em>."
+      </p>
+
+      <!-- Translation Block: Code ↔ English -->
+      <div class="translation-block animate-in">
+        <div class="translation-code">
+          <span class="translation-label">src/index.ts</span>
+<code><span class="code-line"><span class="code-keyword">import</span> <span class="code-keyword">type</span> { <span class="code-function">Probot</span> } <span class="code-keyword">from</span> <span class="code-string">'probot'</span>;</span>
+<span class="code-line"><span class="code-keyword">import</span> { <span class="code-function">handlePullRequest</span> } <span class="code-keyword">from</span> <span class="code-string">'./handlers/pull-request'</span>;</span>
+<span class="code-line">&nbsp;</span>
+<span class="code-line"><span class="code-keyword">export default function</span> <span class="code-function">app</span>(<span class="code-property">probot</span>: <span class="code-function">Probot</span>): <span class="code-keyword">void</span> {</span>
+<span class="code-line">  <span class="code-property">probot</span>.<span class="code-function">on</span>(</span>
+<span class="code-line">    [<span class="code-string">'pull_request.opened'</span>, <span class="code-string">'pull_request.synchronize'</span>],</span>
+<span class="code-line">    <span class="code-function">handlePullRequest</span></span>
+<span class="code-line">  );</span>
+<span class="code-line">}</span></code>
+        </div>
+        <div class="translation-english">
+          <span class="translation-label">In plain English</span>
+          <div class="translation-lines">
+            <div class="tl">Load the type definitions for Probot so the code knows what tools are available.</div>
+            <div class="tl">Load the <span class="term" data-definition="A handler is a function that runs in response to an event. When something happens (like a PR being opened), the handler is the code that decides what to do about it.">handler</span> — the function that actually does the work when a PR comes in.</div>
+            <div class="tl">&nbsp;</div>
+            <div class="tl">Create the app and give it access to Probot's toolkit.</div>
+            <div class="tl">Register a listener: "Hey Probot, watch for these <span class="term" data-definition="An event is a signal that something happened. GitHub fires events like 'pull_request.opened' (a new PR) or 'pull_request.synchronize' (new commits pushed to an existing PR). Your code listens for these and reacts.">events</span>..."</div>
+            <div class="tl">...specifically, when a PR is <strong>opened</strong> or when new commits are <strong>pushed</strong> to an existing PR...</div>
+            <div class="tl">...run the <code>handlePullRequest</code> function.</div>
+            <div class="tl">That's it. Close up shop.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metaphor callout -->
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#128247;</span>
+        <div class="callout-content">
+          <span class="callout-title">Think of it like a security camera control room</span>
+          <p>
+            This code is the control room. It doesn't handle the incident — it just watches the monitors.
+            The moment it sees movement (a PR opened or updated), it calls the guard (<code>handlePullRequest</code>) to go investigate.
+            It's a tripwire: all it does is listen and delegate.
+          </p>
+        </div>
+      </div>
+
+      <p class="animate-in">
+        Notice the code creates a <span class="term" data-definition="A check run is a status indicator on a GitHub pull request. It shows a green checkmark or red X next to the PR, letting everyone see at a glance whether automated checks passed or failed.">check run</span> and posts a comment — but that logic lives in the handler, not here.
+        This file's only job is wiring: connect the <span class="term" data-definition="An event is a signal that something happened. GitHub fires events like 'pull_request.opened' (a new PR) or 'pull_request.synchronize' (new commits pushed to an existing PR). Your code listens for these and reacts.">event</span> to the response.
+      </p>
+    </div>
+
+    <!-- ──────────────────────────────────────────────────────────
+         SCREEN 4 — Quiz
+         ────────────────────────────────────────────────────────── -->
+    <div class="screen" id="m1-screen-4">
+      <h3 class="screen-heading animate-in">Check Your Understanding</h3>
+
+      <div class="quiz-container animate-in" id="m1-quiz">
+
+        <!-- Question 1 -->
+        <div class="quiz-question-block"
+             data-correct="a"
+             data-explanation-right="The bot enforces conventional commit rules. A vague message like 'updated stuff' has no type prefix (feat:, fix:, etc.), so the check fails and a comment lists the violation."
+             data-explanation-wrong="The bot checks every commit message against conventional commit rules. 'updated stuff' has no type prefix, so the bot would fail the check and post a comment explaining the violation.">
+          <p class="quiz-question">1. A teammate's PR has the commit message "updated stuff". What will commitlint-bot do?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Fail the check and post a comment listing the violation
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Silently pass — the bot only checks for profanity
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Automatically rewrite the commit message to add a prefix
+            </button>
+            <button class="quiz-option" data-value="d" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Close the pull request entirely
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="quiz-question-block"
+             data-correct="b"
+             data-explanation-right="The entry point in src/index.ts listens for exactly two events: 'pull_request.opened' (a new PR) and 'pull_request.synchronize' (new commits pushed to an existing PR)."
+             data-explanation-wrong="Look back at the code in Screen 3. The probot.on() call specifies two events: 'pull_request.opened' and 'pull_request.synchronize'. Those are the only triggers.">
+          <p class="quiz-question">2. Which events trigger the bot to run?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Every push to any branch in the repository
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              PR opened and PR synchronized (updated with new commits)
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              Only when a PR is merged into the main branch
+            </button>
+            <button class="quiz-option" data-value="d" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              When someone manually clicks a "Run bot" button on the PR
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="quiz-question-block"
+             data-correct="c"
+             data-explanation-right="The bot lints every commit on the PR. If even one commit message violates the rules, the overall check fails. All commits must pass for the green checkmark."
+             data-explanation-wrong="The bot doesn't just check the latest commit — it fetches and lints all commits on the PR. One bad apple spoils the batch: if any single commit fails, the whole check fails.">
+          <p class="quiz-question">3. If a PR has 5 commits and only 1 has a bad message, what happens?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="a" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The check passes — majority rules (4 out of 5 is good enough)
+            </button>
+            <button class="quiz-option" data-value="b" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The bot only checks the most recent commit, so it depends which one is bad
+            </button>
+            <button class="quiz-option" data-value="c" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The check fails — all commits must pass the rules
+            </button>
+            <button class="quiz-option" data-value="d" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              The bot rewrites the bad commit and passes the check
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Quiz buttons -->
+        <div>
+          <button class="quiz-check-btn" onclick="checkQuiz('m1-quiz')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('m1-quiz')">Reset</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>

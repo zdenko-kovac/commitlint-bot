@@ -1,0 +1,290 @@
+<!-- ============================================================
+     MODULE 2 — MEET THE CAST
+     ============================================================ -->
+<section class="module" id="module-2" style="background: var(--color-bg-warm);">
+  <div class="module-content">
+
+    <!-- ── MODULE HEADER ──────────────────────────────────────── -->
+    <header class="module-header animate-in">
+      <span class="module-number">02</span>
+      <h2 class="module-title">Meet the Cast</h2>
+      <p class="module-subtitle">Every project is a small film crew. Let's meet the people (files) on set and learn what each one does.</p>
+    </header>
+
+    <!-- ── SCREEN 1: THE FILE TREE ────────────────────────────── -->
+    <div class="screen" id="screen-2-1">
+      <h3 class="screen-heading animate-in">The File Tree</h3>
+
+      <p class="animate-in">Think of a project like a film crew. Each person has one specific job, and together they make the movie. No single person does everything.</p>
+
+      <p class="animate-in">Here is the full cast list for commitlint-bot. Every file you see below lives inside the project folder.</p>
+
+      <div class="file-tree animate-in" role="tree" aria-label="Project file structure">
+
+        <!-- src/ -->
+        <div class="ft-folder">
+          <span class="ft-name">src/</span>
+          <span class="ft-desc">All the actual code lives here</span>
+          <div class="ft-children">
+            <div class="ft-file">
+              <span class="ft-name">index.ts</span>
+              <span class="ft-desc">Front door — listens for GitHub events</span>
+            </div>
+            <div class="ft-folder">
+              <span class="ft-name">handlers/</span>
+              <span class="ft-desc">Files that respond to specific events</span>
+              <div class="ft-children">
+                <div class="ft-file">
+                  <span class="ft-name">pull-request.ts</span>
+                  <span class="ft-desc">Runs the full check when a PR is opened or updated</span>
+                </div>
+              </div>
+            </div>
+            <div class="ft-folder">
+              <span class="ft-name">services/</span>
+              <span class="ft-desc">Specialist workers that do one focused task</span>
+              <div class="ft-children">
+                <div class="ft-file">
+                  <span class="ft-name">commit-linter.ts</span>
+                  <span class="ft-desc">Checks each commit message against the rules</span>
+                </div>
+              </div>
+            </div>
+            <div class="ft-folder">
+              <span class="ft-name">utils/</span>
+              <span class="ft-desc">Helper tools shared across the project</span>
+              <div class="ft-children">
+                <div class="ft-file">
+                  <span class="ft-name">format.ts</span>
+                  <span class="ft-desc">Builds the readable report that appears on GitHub</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Config files -->
+        <div class="ft-file">
+          <span class="ft-name">app.yml</span>
+          <span class="ft-desc">ID card — tells GitHub what the bot is and what it can access</span>
+        </div>
+        <div class="ft-file">
+          <span class="ft-name">commitlint.config.js</span>
+          <span class="ft-desc">Rulebook — which commit message styles are allowed</span>
+        </div>
+        <div class="ft-file">
+          <span class="ft-name">package.json</span>
+          <span class="ft-desc">Shopping list — every library the project needs</span>
+        </div>
+        <div class="ft-file">
+          <span class="ft-name">Dockerfile</span>
+          <span class="ft-desc">Moving box — packages the app so it can run anywhere</span>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#128161;</span>
+        <div class="callout-content">
+          <p>The entire bot is only <strong>4 source files totaling under 200 lines of code</strong>. Small projects are easier to understand, modify, and hand to an AI for changes.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN 2: THE FOUR ACTORS ──────────────────────────── -->
+    <div class="screen" id="screen-2-2">
+      <h3 class="screen-heading animate-in">The Four Actors</h3>
+
+      <p class="animate-in">Each source file is written in <span class="term" data-definition="A programming language that adds type annotations to JavaScript. It catches mistakes before your code runs, like a spell-checker for code.">TypeScript</span> and plays a distinct role. Here is the cast.</p>
+
+      <div class="icon-rows stagger-children">
+
+        <!-- Actor 1: index.ts -->
+        <div class="icon-row animate-in">
+          <div class="icon-circle" style="background: var(--color-actor-1); color: white;">&#128230;</div>
+          <div>
+            <strong style="color: var(--color-actor-1);">index.ts &mdash; The Receptionist</strong>
+            <p>Sits at the front desk and listens for incoming GitHub events. When a pull request arrives, it routes the event to the right <span class="term" data-definition="A function that runs in response to a specific event, like a pull request being opened. Think of it as an 'if this happens, do that' instruction.">handler</span>. Just 9 lines.</p>
+          </div>
+        </div>
+
+        <!-- Actor 2: pull-request.ts -->
+        <div class="icon-row animate-in">
+          <div class="icon-circle" style="background: var(--color-actor-2); color: white;">&#127916;</div>
+          <div>
+            <strong style="color: var(--color-actor-2);">pull-request.ts &mdash; The Director</strong>
+            <p>Orchestrates the whole workflow: fetch the commits, send them to the Inspector for linting, then hand the results to the Writer for formatting. 70 lines.</p>
+          </div>
+        </div>
+
+        <!-- Actor 3: commit-linter.ts -->
+        <div class="icon-row animate-in">
+          <div class="icon-circle" style="background: var(--color-actor-3); color: white;">&#128270;</div>
+          <div>
+            <strong style="color: var(--color-actor-3);">commit-linter.ts &mdash; The Inspector</strong>
+            <p>A <span class="term" data-definition="A self-contained piece of code that performs one specific task and can be called by other parts of the program. Like a specialist you hire for one job.">service</span> that loads the commit-message rules and examines each commit against them. Returns pass/fail results. 53 lines.</p>
+          </div>
+        </div>
+
+        <!-- Actor 4: format.ts -->
+        <div class="icon-row animate-in">
+          <div class="icon-circle" style="background: var(--color-actor-4); color: white;">&#9997;&#65039;</div>
+          <div>
+            <strong style="color: var(--color-actor-4);">format.ts &mdash; The Writer</strong>
+            <p>A <span class="term" data-definition="A helper file that provides general-purpose functions used in multiple places. Like a toolbox anyone on the crew can borrow from.">utility</span> that takes raw lint results and crafts the nicely formatted GitHub comment and check output that developers actually read. 65 lines.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-accent animate-in">
+        <span class="callout-icon">&#9733;</span>
+        <div class="callout-content">
+          <span class="callout-title">Why this matters for vibe coding</span>
+          <p>This pattern &mdash; splitting responsibilities into focused roles &mdash; is one of the most important ideas in software engineering. Engineers call it <span class="term" data-definition="A design principle where each file or module handles one specific job and knows as little as possible about how the others work. Like actors on a film set who each have their own role.">&lsquo;separation of concerns.&rsquo;</span> When you ask AI to add a feature, knowing which file owns which responsibility prevents it from putting code in the wrong place.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN 3: WHAT LIVES WHERE ─────────────────────────── -->
+    <div class="screen" id="screen-2-3">
+      <h3 class="screen-heading animate-in">What Lives Where</h3>
+
+      <p class="animate-in">Beyond the source code, a project needs configuration files. These files don't contain logic &mdash; they contain settings, rules, and instructions for other tools.</p>
+
+      <div class="pattern-cards stagger-children">
+
+        <!-- app.yml -->
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-1);">
+          <div class="pattern-icon" style="background: var(--color-accent-light);">&#127380;</div>
+          <div class="pattern-title">app.yml &mdash; The ID Card</div>
+          <p class="pattern-desc">A <span class="term" data-definition="A file that declares what a program is and what it needs. Like the info page in a passport &mdash; name, photo, and capabilities all in one place.">manifest</span> that tells GitHub what <span class="term" data-definition="Access rights granted to an app. Like a security badge that says which rooms you can enter. This bot needs access to checks, pull requests, and file contents.">permissions</span> the bot needs: <code>checks:write</code>, <code>pull_requests:write</code>, and <code>contents:read</code>.</p>
+        </div>
+
+        <!-- commitlint.config.js -->
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-3);">
+          <div class="pattern-icon" style="background: var(--color-accent-light);">&#128214;</div>
+          <div class="pattern-title">commitlint.config.js &mdash; The Rulebook</div>
+          <p class="pattern-desc">Defines which commit-message rules to enforce. Want to ban messages without a type prefix? Change a rule here. The Inspector reads this file every time it runs.</p>
+        </div>
+
+        <!-- package.json -->
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-2);">
+          <div class="pattern-icon" style="background: var(--color-accent-light);">&#128722;</div>
+          <div class="pattern-title">package.json &mdash; The Shopping List</div>
+          <p class="pattern-desc">Lists every <span class="term" data-definition="An external library or package that your project relies on. Someone else wrote it so you don't have to. Think of it like a pre-made ingredient in a recipe.">dependency</span> the project needs &mdash; Probot, commitlint, TypeScript, and more. Running <code>npm install</code> downloads them all.</p>
+        </div>
+
+        <!-- Dockerfile -->
+        <div class="pattern-card animate-in" style="border-top-color: var(--color-actor-4);">
+          <div class="pattern-icon" style="background: var(--color-accent-light);">&#128230;</div>
+          <div class="pattern-title">Dockerfile &mdash; The Moving Box</div>
+          <p class="pattern-desc">Packages the app using <span class="term" data-definition="A tool that bundles an application and everything it needs into a portable container. Like packing your entire kitchen into one box that works the same in any house.">Docker</span> so it can run identically on any server. The project also includes <span class="term" data-definition="A package manager for Kubernetes that bundles deployment configuration into reusable 'charts.' Think of it as a recipe card that tells a server farm exactly how to run your app.">Helm</span> charts for Kubernetes deployment.</p>
+        </div>
+      </div>
+
+      <div class="callout callout-info animate-in">
+        <span class="callout-icon">&#128203;</span>
+        <div class="callout-content">
+          <p>A good rule of thumb: <strong>source files</strong> contain the logic (what the bot <em>does</em>), while <strong>config files</strong> contain the settings (what the bot <em>knows</em>). When you want to change behavior, edit source. When you want to change rules or settings, edit config.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SCREEN 4: QUIZ ─────────────────────────────────────── -->
+    <div class="screen" id="screen-2-4">
+      <h3 class="screen-heading animate-in">Check Your Understanding</h3>
+
+      <p class="animate-in">Time to see if you know who does what. For each scenario, pick the file you would open.</p>
+
+      <div class="quiz-container animate-in" id="quiz-module-2">
+
+        <!-- Question 1 -->
+        <div class="quiz-question-block"
+             data-correct="format-ts"
+             data-explanation-right="format.ts is the Writer &mdash; it owns all the output formatting. Change the comment template there."
+             data-explanation-wrong="The Writer (format.ts) is responsible for crafting the GitHub comment. That's where you'd change message formatting.">
+          <p class="quiz-question">You want to change the message format of the bot's GitHub comment. Which file do you edit?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="index-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>index.ts</span>
+            </button>
+            <button class="quiz-option" data-value="pull-request-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>pull-request.ts</span>
+            </button>
+            <button class="quiz-option" data-value="commit-linter-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>commit-linter.ts</span>
+            </button>
+            <button class="quiz-option" data-value="format-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>format.ts</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="quiz-question-block"
+             data-correct="index-ts"
+             data-explanation-right="index.ts is the Receptionist &mdash; it registers the event listener. If event registration is broken, the bot never hears about new PRs."
+             data-explanation-wrong="index.ts is where the bot registers to listen for GitHub events. If the bot stopped responding, that's the first place to check.">
+          <p class="quiz-question">The bot stopped responding to new pull requests entirely. Which file would you check first?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="index-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>index.ts</span>
+            </button>
+            <button class="quiz-option" data-value="format-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>format.ts</span>
+            </button>
+            <button class="quiz-option" data-value="dockerfile" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>Dockerfile</span>
+            </button>
+            <button class="quiz-option" data-value="pull-request-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>pull-request.ts</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="quiz-question-block"
+             data-correct="commitlint-config"
+             data-explanation-right="commitlint.config.js is the Rulebook. It defines which commit-message patterns are allowed or forbidden &mdash; including whether a scope is required."
+             data-explanation-wrong="The Rulebook (commitlint.config.js) defines which commit-message rules to enforce. To change what patterns are allowed, you edit the config, not the code.">
+          <p class="quiz-question">You want to allow commit messages without a scope (like <code>feat: thing</code> instead of <code>feat(scope): thing</code>). Where do you change this?</p>
+          <div class="quiz-options">
+            <button class="quiz-option" data-value="commit-linter-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>commit-linter.ts</span>
+            </button>
+            <button class="quiz-option" data-value="commitlint-config" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>commitlint.config.js</span>
+            </button>
+            <button class="quiz-option" data-value="pull-request-ts" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>pull-request.ts</span>
+            </button>
+            <button class="quiz-option" data-value="app-yml" onclick="selectOption(this)">
+              <span class="quiz-option-radio"></span>
+              <span>app.yml</span>
+            </button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <!-- Quiz buttons -->
+        <div>
+          <button class="quiz-check-btn" onclick="checkQuiz('quiz-module-2')">Check Answers</button>
+          <button class="quiz-reset-btn" onclick="resetQuiz('quiz-module-2')">Reset</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
